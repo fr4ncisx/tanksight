@@ -1,0 +1,15 @@
+*
+!mvnw
+!pom.xml
+!.mvn
+!.mvn/**
+!src
+!src/main
+!src/main/**
+**/.env*
+**/*.pem
+**/*.key
+**/*.p12
+**/*.jks
+**/*.crt
+**/.DS_Store
