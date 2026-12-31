@@ -19,33 +19,7 @@ Independent demo platform designed to help cities keep residents informed about 
 
 ## Preview
 
-### Public Portal & Map (`/`)
-
-![TankSight Public Portal and Map](assets/preview/public-portal.webp)
-
-### Cuts & Active Alerts (`/cuts`)
-
-![TankSight Cuts and Active Alerts](assets/preview/cuts.webp)
-
-### Two-Stage Account Signup (`/accounts`)
-
-![TankSight Two-Stage Account Signup](assets/preview/accounts.webp)
-
-### Operations Console (`/operator`)
-
-![TankSight Operations Console](assets/preview/operator.webp)
-
-### Operations Flow Metrics (`/operator/flows` — Staff Only)
-
-![TankSight Operations Flow Metrics](assets/preview/operator-flows.webp)
-
-### Resident Portal (`/citizen`)
-
-![TankSight Resident Portal](assets/preview/citizen.webp)
-
-### Mobile Layout (`390 px`)
-
-![TankSight Mobile Public and Resident Views](assets/preview/mobile-pair.webp)
+![TankSight Overview](assets/hero-bento.webp)
 
 ---
 
