@@ -131,4 +131,17 @@ class RedisDenylistWebFilterTest {
         .contains("SERVICE_UNAVAILABLE")
         .doesNotContain("redis down");
   }
+
+  @Test
+  void propagatesDownstreamErrorsInsteadOfMappingThemToRedisUnavailable() {
+    ReactiveStringRedisTemplate redis = mock(ReactiveStringRedisTemplate.class);
+    RedisDenylistWebFilter filter = new RedisDenylistWebFilter(redis);
+    MockServerWebExchange exchange =
+        MockServerWebExchange.from(MockServerHttpRequest.get("/api/v1/public/missing").build());
+
+    StepVerifier.create(
+            filter.filter(exchange, ex -> Mono.error(new IllegalStateException("downstream-404"))))
+        .expectErrorMessage("downstream-404")
+        .verify();
+  }
 }

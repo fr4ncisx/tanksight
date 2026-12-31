@@ -55,14 +55,10 @@ spring:
               uri: ${GATEWAY_NETWORK_ROUTE_URI}
               predicates:
                 - Path=/api/v1/admin/supply-sources/**,/api/v1/admin/tanks/**,/api/v1/admin/zones/**,/api/v1/admin/alert-rules/**
-            - id: telemetry-public-route
-              uri: ${GATEWAY_TELEMETRY_ROUTE_URI}
-              predicates:
-                - Path=/api/v1/public/metrics/flow
             - id: telemetry-operator-route
               uri: ${GATEWAY_TELEMETRY_ROUTE_URI}
               predicates:
-                - Path=/api/v1/operator/telemetry/**
+                - Path=/api/v1/operator/telemetry/**,/api/v1/operator/metrics/flow
             - id: simulator-admin-route
               uri: ${GATEWAY_SIMULATOR_ROUTE_URI}
               predicates:

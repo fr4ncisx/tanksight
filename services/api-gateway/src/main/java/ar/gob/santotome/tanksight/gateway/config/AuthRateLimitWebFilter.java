@@ -70,25 +70,7 @@ public final class AuthRateLimitWebFilter implements WebFilter {
             List.of(String.valueOf(rule.windowSeconds())))
         .next()
         .defaultIfEmpty(0L)
-        .flatMap(
-            count -> {
-              if (count > rule.maxRequests()) {
-                log.warn(
-                    "event=RATE_LIMIT_EXCEEDED bucket={} method={} path={} clientIp={} correlationId={}",
-                    rule.bucket(),
-                    method,
-                    path,
-                    clientIp,
-                    correlationId);
-                return GatewayProblemWriter.write(
-                    exchange,
-                    HttpStatus.TOO_MANY_REQUESTS,
-                    "RATE_LIMIT_EXCEEDED",
-                    "Too many requests. Please retry after " + rule.windowSeconds() + " seconds.",
-                    rule.windowSeconds());
-              }
-              return chain.filter(exchange);
-            })
+        .map(count -> count > rule.maxRequests() ? CheckResult.LIMITED : CheckResult.ALLOW)
         .onErrorResume(
             ex -> {
               if (rule.failOpen()) {
@@ -99,7 +81,7 @@ public final class AuthRateLimitWebFilter implements WebFilter {
                     path,
                     correlationId,
                     ex.getClass().getSimpleName());
-                return chain.filter(exchange);
+                return Mono.just(CheckResult.ALLOW);
               }
               log.error(
                   "event=RATE_LIMIT_REDIS_UNAVAILABLE mode=fail-closed bucket={} method={} path={} correlationId={} error={}",
@@ -108,13 +90,43 @@ public final class AuthRateLimitWebFilter implements WebFilter {
                   path,
                   correlationId,
                   ex.getClass().getSimpleName());
-              return GatewayProblemWriter.write(
-                  exchange,
-                  HttpStatus.SERVICE_UNAVAILABLE,
-                  "SERVICE_UNAVAILABLE",
-                  "Service temporarily unavailable. Please retry later.",
-                  REDIS_ERROR_RETRY_AFTER_SECONDS);
-            });
+              return Mono.just(CheckResult.REDIS_ERROR);
+            })
+        .flatMap(
+            result ->
+                switch (result) {
+                  case ALLOW -> chain.filter(exchange);
+                  case LIMITED -> {
+                    log.warn(
+                        "event=RATE_LIMIT_EXCEEDED bucket={} method={} path={} clientIp={} correlationId={}",
+                        rule.bucket(),
+                        method,
+                        path,
+                        clientIp,
+                        correlationId);
+                    yield GatewayProblemWriter.write(
+                        exchange,
+                        HttpStatus.TOO_MANY_REQUESTS,
+                        "RATE_LIMIT_EXCEEDED",
+                        "Too many requests. Please retry after "
+                            + rule.windowSeconds()
+                            + " seconds.",
+                        rule.windowSeconds());
+                  }
+                  case REDIS_ERROR ->
+                      GatewayProblemWriter.write(
+                          exchange,
+                          HttpStatus.SERVICE_UNAVAILABLE,
+                          "SERVICE_UNAVAILABLE",
+                          "Service temporarily unavailable. Please retry later.",
+                          REDIS_ERROR_RETRY_AFTER_SECONDS);
+                });
+  }
+
+  private enum CheckResult {
+    ALLOW,
+    LIMITED,
+    REDIS_ERROR
   }
 
   private RateLimitRule resolveRule(String path, HttpMethod method) {

@@ -194,7 +194,7 @@ class RouteCircuitBreakerGlobalFilterTest {
 
     StepVerifier.create(
             filter.filter(
-                exchangeFor("telemetry-public-route", "/api/v1/public/metrics/flow"),
+                exchangeFor("telemetry-operator-route", "/api/v1/operator/metrics/flow"),
                 ex -> {
                   ex.getResponse().setStatusCode(HttpStatus.SERVICE_UNAVAILABLE);
                   return Mono.empty();
@@ -205,12 +205,12 @@ class RouteCircuitBreakerGlobalFilterTest {
     var slowProbe =
         filter
             .filter(
-                exchangeFor("telemetry-public-route", "/api/v1/public/metrics/flow"),
+                exchangeFor("telemetry-operator-route", "/api/v1/operator/metrics/flow"),
                 ex -> Mono.never())
             .subscribe();
 
     MockServerWebExchange concurrent =
-        exchangeFor("telemetry-public-route", "/api/v1/public/metrics/flow");
+        exchangeFor("telemetry-operator-route", "/api/v1/operator/metrics/flow");
     StepVerifier.create(filter.filter(concurrent, ex -> Mono.empty())).verifyComplete();
     assertThat(concurrent.getResponse().getStatusCode()).isEqualTo(HttpStatus.SERVICE_UNAVAILABLE);
     assertThat(concurrent.getResponse().getHeaders().getFirst(HttpHeaders.RETRY_AFTER))
@@ -219,7 +219,7 @@ class RouteCircuitBreakerGlobalFilterTest {
     slowProbe.dispose();
 
     MockServerWebExchange retryAfterCancel =
-        exchangeFor("telemetry-public-route", "/api/v1/public/metrics/flow");
+        exchangeFor("telemetry-operator-route", "/api/v1/operator/metrics/flow");
     StepVerifier.create(
             filter.filter(
                 retryAfterCancel,

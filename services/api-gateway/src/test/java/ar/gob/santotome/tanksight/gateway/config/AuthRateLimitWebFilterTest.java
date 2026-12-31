@@ -421,4 +421,22 @@ class AuthRateLimitWebFilterTest {
     assertThat(blockedRefresh.getResponse().getStatusCode())
         .isEqualTo(HttpStatus.TOO_MANY_REQUESTS);
   }
+
+  @Test
+  void propagatesDownstreamErrorsInsteadOfMappingThemToRedisUnavailable() {
+    ReactiveStringRedisTemplate redis = mock(ReactiveStringRedisTemplate.class);
+    stubScript(redis, "tanksight:ratelimit:public:198.51.100.5", 1L);
+
+    AuthRateLimitWebFilter filter = new AuthRateLimitWebFilter(redis, properties);
+    MockServerWebExchange exchange =
+        MockServerWebExchange.from(
+            MockServerHttpRequest.get("/api/v1/public/missing")
+                .remoteAddress(new InetSocketAddress("198.51.100.5", 4321))
+                .build());
+
+    StepVerifier.create(
+            filter.filter(exchange, ex -> Mono.error(new IllegalStateException("downstream-404"))))
+        .expectErrorMessage("downstream-404")
+        .verify();
+  }
 }
