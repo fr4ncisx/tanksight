@@ -1,0 +1,89 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://tanksight.santotome.gob.ar/schemas/complaint.changed.v1.schema.json",
+  "title": "ComplaintChangedEventV1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "id",
+    "type",
+    "version",
+    "occurredAt",
+    "source",
+    "correlationId",
+    "data"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "type": {
+      "type": "string",
+      "const": "complaint.changed.v1"
+    },
+    "version": {
+      "type": "integer",
+      "const": 1
+    },
+    "occurredAt": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "source": {
+      "type": "string",
+      "const": "complaints-service"
+    },
+    "correlationId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "data": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "complaintId",
+        "zoneId",
+        "zoneCode",
+        "categoryCode",
+        "status",
+        "action"
+      ],
+      "properties": {
+        "complaintId": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "zoneId": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "zoneCode": {
+          "type": "string"
+        },
+        "categoryCode": {
+          "type": "string"
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "NEW",
+            "IN_REVIEW",
+            "ASSIGNED",
+            "IN_PROGRESS",
+            "RESOLVED",
+            "CLOSED"
+          ]
+        },
+        "action": {
+          "type": "string",
+          "enum": [
+            "CREATED",
+            "UPDATED"
+          ]
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,126 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://tanksight.santotome.gob.ar/schemas/telemetry.sampled.v1.schema.json",
+  "title": "TelemetrySampledEventV1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "id",
+    "type",
+    "version",
+    "occurredAt",
+    "source",
+    "correlationId",
+    "data"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "type": {
+      "type": "string",
+      "const": "telemetry.sampled.v1"
+    },
+    "version": {
+      "type": "integer",
+      "const": 1
+    },
+    "occurredAt": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "source": {
+      "type": "string",
+      "const": "telemetry-service"
+    },
+    "correlationId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "data": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "readingId",
+        "tankId",
+        "tankCode",
+        "sampledAt",
+        "inflowM3h",
+        "outflowM3h",
+        "inflowLs",
+        "outflowLs",
+        "levelMeters",
+        "levelPct",
+        "volumeM3",
+        "maxCapacityM3",
+        "netFlowM3h",
+        "source"
+      ],
+      "properties": {
+        "readingId": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "tankId": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "tankCode": {
+          "type": "string"
+        },
+        "sampledAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "inflowM3h": {
+          "type": "number",
+          "minimum": 0
+        },
+        "outflowM3h": {
+          "type": "number",
+          "minimum": 0
+        },
+        "inflowLs": {
+          "type": "number",
+          "minimum": 0
+        },
+        "outflowLs": {
+          "type": "number",
+          "minimum": 0
+        },
+        "levelMeters": {
+          "type": "number",
+          "minimum": 0
+        },
+        "levelPct": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "volumeM3": {
+          "type": "number",
+          "minimum": 0
+        },
+        "maxCapacityM3": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "etaMinutes": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "netFlowM3h": {
+          "type": "number"
+        },
+        "source": {
+          "type": "string"
+        }
+      }
+    }
+  }
+}

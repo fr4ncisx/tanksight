@@ -1,0 +1,72 @@
+openapi: 3.1.0
+info:
+  title: TankSight Telemetry Service API
+  version: 1.0.0
+servers:
+  - url: https://tanksight.localhost
+paths:
+  /internal/v1/telemetry:
+    post:
+      operationId: ingestTelemetryReading
+      responses:
+        '201':
+          description: Telemetry reading validated, hydraulically computed, persisted, and queued to outbox
+        '200':
+          description: Duplicate reading accepted idempotently
+  /internal/v1/telemetry/latest:
+    get:
+      operationId: listInternalLatestTelemetry
+      responses:
+        '200':
+          description: Latest computed telemetry reading per tank
+  /api/v1/public/metrics/flow:
+    get:
+      operationId: getPublicFlowMetrics
+      parameters:
+        - name: range
+          in: query
+          schema:
+            type: string
+            enum: [24h, 7d, 30d]
+            default: 24h
+      responses:
+        '200':
+          description: Aggregated city-wide flow metrics without tank-level breakdown
+  /api/v1/operator/telemetry/latest:
+    get:
+      operationId: listOperatorLatestTelemetry
+      responses:
+        '200':
+          description: Latest telemetry readings per tank including level, volume, and ETA
+  /api/v1/operator/telemetry/tanks/{tankId}/history:
+    get:
+      operationId: getOperatorTankHistory
+      parameters:
+        - name: tankId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - name: range
+          in: query
+          schema:
+            type: string
+            enum: [24h, 7d, 30d]
+            default: 24h
+        - name: page
+          in: query
+          schema:
+            type: integer
+            minimum: 0
+            default: 0
+        - name: size
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+            default: 20
+      responses:
+        '200':
+          description: Paginated tank telemetry history

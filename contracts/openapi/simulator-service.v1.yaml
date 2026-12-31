@@ -1,0 +1,24 @@
+openapi: 3.1.0
+info:
+  title: TankSight Simulator Service API
+  version: 1.0.0
+servers:
+  - url: https://tanksight.localhost
+paths:
+  /api/v1/admin/simulator/scenarios:
+    get:
+      operationId: getSimulatorState
+      responses:
+        '200':
+          description: Current active simulator scenario and configuration
+    post:
+      operationId: setSimulatorScenario
+      responses:
+        '200':
+          description: Active simulator scenario updated
+  /api/v1/admin/simulator/tick:
+    post:
+      operationId: triggerSimulatorTick
+      responses:
+        '200':
+          description: Manual simulation tick executed across active tanks

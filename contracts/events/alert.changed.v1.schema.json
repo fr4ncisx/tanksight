@@ -1,0 +1,150 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://tanksight.santotome.gob.ar/schemas/alert.changed.v1.schema.json",
+  "title": "AlertChangedEventV1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "id",
+    "type",
+    "version",
+    "occurredAt",
+    "source",
+    "correlationId",
+    "data"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "type": {
+      "type": "string",
+      "const": "alert.changed.v1"
+    },
+    "version": {
+      "type": "integer",
+      "const": 1
+    },
+    "occurredAt": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "source": {
+      "type": "string",
+      "const": "alerting-service"
+    },
+    "correlationId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "data": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "alertId",
+        "scopeType",
+        "scopeId",
+        "ruleType",
+        "severity",
+        "status",
+        "action",
+        "derivedZoneStatus",
+        "openedAt"
+      ],
+      "properties": {
+        "alertId": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "scopeType": {
+          "type": "string",
+          "enum": [
+            "TANK",
+            "ZONE"
+          ]
+        },
+        "scopeId": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "zoneId": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "uuid"
+        },
+        "zoneCode": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "zoneName": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "ruleType": {
+          "type": "string",
+          "enum": [
+            "CRITICAL_LEVEL",
+            "LOW_ETA",
+            "LOW_INFLOW",
+            "LOW_OUTFLOW",
+            "COMPLAINT_CLUSTER"
+          ]
+        },
+        "severity": {
+          "type": "string",
+          "enum": [
+            "WARNING",
+            "CRITICAL"
+          ]
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "OPEN",
+            "ACKNOWLEDGED",
+            "RESOLVED"
+          ]
+        },
+        "action": {
+          "type": "string",
+          "enum": [
+            "OPENED",
+            "ACKNOWLEDGED",
+            "RESOLVED",
+            "AUTO_RESOLVED"
+          ]
+        },
+        "derivedZoneStatus": {
+          "type": "string",
+          "enum": [
+            "NORMAL",
+            "AT_RISK",
+            "OUT_OF_SERVICE"
+          ]
+        },
+        "publicMessage": {
+          "type": "string"
+        },
+        "openedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "resolvedAt": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date-time"
+        }
+      }
+    }
+  }
+}

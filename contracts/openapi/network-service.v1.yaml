@@ -1,0 +1,336 @@
+openapi: 3.1.0
+info:
+  title: TankSight Network Service API
+  version: 1.0.0
+servers:
+  - url: https://tanksight.localhost
+paths:
+  /api/v1/public/scheduled-cuts:
+    get:
+      operationId: listPublicScheduledCuts
+      parameters:
+        - name: page
+          in: query
+          schema:
+            type: integer
+            minimum: 0
+            default: 0
+        - name: size
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+            default: 20
+        - name: activeOnly
+          in: query
+          schema:
+            type: boolean
+            default: false
+      responses:
+        '200':
+          description: Sanitized zone-level scheduled cuts without tank details
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PagedPublicScheduledCutsResponse'
+  /api/v1/operator/supply-sources:
+    get:
+      operationId: listOperatorSupplySources
+      parameters:
+        - name: page
+          in: query
+          schema:
+            type: integer
+            minimum: 0
+            default: 0
+        - name: size
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+            default: 20
+      responses:
+        '200':
+          description: Paginated supply sources
+  /api/v1/operator/tanks:
+    get:
+      operationId: listOperatorTanks
+      parameters:
+        - name: page
+          in: query
+          schema:
+            type: integer
+            minimum: 0
+            default: 0
+        - name: size
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+            default: 20
+      responses:
+        '200':
+          description: Paginated tanks with operational details
+  /api/v1/operator/tanks/{tankId}:
+    get:
+      operationId: getOperatorTank
+      parameters:
+        - name: tankId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Tank operational details
+        '404':
+          description: Tank not found
+  /api/v1/operator/zones:
+    get:
+      operationId: listOperatorZones
+      parameters:
+        - name: page
+          in: query
+          schema:
+            type: integer
+            minimum: 0
+            default: 0
+        - name: size
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+            default: 20
+      responses:
+        '200':
+          description: Paginated zones with GeoJSON polygons and tank links
+  /api/v1/operator/scheduled-cuts:
+    get:
+      operationId: listOperatorScheduledCuts
+      parameters:
+        - name: page
+          in: query
+          schema:
+            type: integer
+            minimum: 0
+            default: 0
+        - name: size
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+            default: 20
+      responses:
+        '200':
+          description: Paginated scheduled cuts
+    post:
+      operationId: createScheduledCut
+      responses:
+        '201':
+          description: Scheduled cut created
+  /api/v1/operator/scheduled-cuts/{cutId}:
+    patch:
+      operationId: updateScheduledCut
+      parameters:
+        - name: cutId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Scheduled cut updated
+    delete:
+      operationId: deleteScheduledCut
+      parameters:
+        - name: cutId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '204':
+          description: Scheduled cut cancelled
+  /api/v1/admin/supply-sources:
+    get:
+      operationId: listAdminSupplySources
+      responses:
+        '200':
+          description: Paginated supply sources
+    post:
+      operationId: createSupplySource
+      responses:
+        '201':
+          description: Supply source created
+  /api/v1/admin/supply-sources/{sourceId}:
+    patch:
+      operationId: updateSupplySource
+      parameters:
+        - name: sourceId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Supply source updated
+  /api/v1/admin/tanks:
+    get:
+      operationId: listAdminTanks
+      responses:
+        '200':
+          description: Paginated tanks
+    post:
+      operationId: createTank
+      responses:
+        '201':
+          description: Tank created
+  /api/v1/admin/tanks/{tankId}:
+    patch:
+      operationId: updateTank
+      parameters:
+        - name: tankId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Tank updated
+  /api/v1/admin/zones:
+    get:
+      operationId: listAdminZones
+      responses:
+        '200':
+          description: Paginated zones
+    post:
+      operationId: createZone
+      responses:
+        '201':
+          description: Zone created
+  /api/v1/admin/zones/{zoneId}:
+    patch:
+      operationId: updateZone
+      parameters:
+        - name: zoneId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Zone updated
+  /api/v1/admin/alert-rules:
+    get:
+      operationId: listAdminAlertRules
+      responses:
+        '200':
+          description: Paginated alert rules
+    post:
+      operationId: createAlertRule
+      responses:
+        '201':
+          description: Alert rule created
+  /api/v1/admin/alert-rules/{ruleId}:
+    patch:
+      operationId: updateAlertRule
+      parameters:
+        - name: ruleId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Alert rule updated
+  /internal/v1/tanks:
+    get:
+      operationId: listInternalTanks
+      responses:
+        '200':
+          description: Internal active tank configurations for telemetry and simulator
+  /internal/v1/tanks/{tankId}:
+    get:
+      operationId: getInternalTank
+      parameters:
+        - name: tankId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Internal tank configuration
+  /internal/v1/zones:
+    get:
+      operationId: listInternalZones
+      responses:
+        '200':
+          description: Internal zones with GeoJSON polygons and tank references
+  /internal/v1/alert-rules:
+    get:
+      operationId: listInternalAlertRules
+      responses:
+        '200':
+          description: Internal effective alert rules
+  /internal/v1/scheduled-cuts/active:
+    get:
+      operationId: listInternalActiveScheduledCuts
+      responses:
+        '200':
+          description: Internal active scheduled cuts
+components:
+  schemas:
+    PublicScheduledCutResponse:
+      type: object
+      required: [id, zoneId, zoneCode, zoneName, startsAt, endsAt, reason, status]
+      properties:
+        id:
+          type: string
+          format: uuid
+        zoneId:
+          type: string
+          format: uuid
+        zoneCode:
+          type: string
+        zoneName:
+          type: string
+        startsAt:
+          type: string
+          format: date-time
+        endsAt:
+          type: string
+          format: date-time
+        reason:
+          type: string
+        status:
+          type: string
+          enum: [SCHEDULED, ACTIVE, COMPLETED, CANCELLED]
+    PagedPublicScheduledCutsResponse:
+      type: object
+      required: [items, page, size, totalElements]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/PublicScheduledCutResponse'
+        page:
+          type: integer
+        size:
+          type: integer
+        totalElements:
+          type: integer
+          format: int64

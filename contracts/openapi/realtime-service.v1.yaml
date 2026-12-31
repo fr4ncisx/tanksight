@@ -1,0 +1,37 @@
+openapi: 3.1.0
+info:
+  title: TankSight Realtime Service API
+  version: 1.0.0
+servers:
+  - url: https://tanksight.localhost
+paths:
+  /api/v1/public/overview:
+    get:
+      operationId: getPublicOverview
+      responses:
+        '200':
+          description: Sanitized city-wide public overview without tank details
+  /api/v1/public/zones:
+    get:
+      operationId: getPublicZones
+      responses:
+        '200':
+          description: Public zones with GeoJSON polygons and derived service status
+  /api/v1/public/stream:
+    get:
+      operationId: streamPublicEvents
+      responses:
+        '200':
+          description: Server-Sent Events stream with sanitized zone status, summary, and alert events
+  /api/v1/operator/dashboard:
+    get:
+      operationId: getOperatorDashboard
+      responses:
+        '200':
+          description: Operational dashboard snapshot including tanks, ETA, zones, alerts, and cuts
+  /api/v1/operator/stream:
+    get:
+      operationId: streamOperatorEvents
+      responses:
+        '200':
+          description: Server-Sent Events stream with tank telemetry, alerts, and zone updates

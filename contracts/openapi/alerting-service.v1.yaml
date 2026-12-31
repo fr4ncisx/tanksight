@@ -1,0 +1,89 @@
+openapi: 3.1.0
+info:
+  title: TankSight Alerting Service API
+  version: 1.0.0
+servers:
+  - url: https://tanksight.localhost
+paths:
+  /api/v1/public/alerts:
+    get:
+      operationId: listPublicAlerts
+      parameters:
+        - name: page
+          in: query
+          schema:
+            type: integer
+            minimum: 0
+            default: 0
+        - name: size
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+            default: 20
+        - name: activeOnly
+          in: query
+          schema:
+            type: boolean
+            default: true
+      responses:
+        '200':
+          description: Sanitized zone-level alerts without tank IDs, levels, flows, or ETA
+  /api/v1/operator/alerts:
+    get:
+      operationId: listOperatorAlerts
+      parameters:
+        - name: page
+          in: query
+          schema:
+            type: integer
+            minimum: 0
+            default: 0
+        - name: size
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+            default: 20
+        - name: status
+          in: query
+          schema:
+            type: string
+            enum: [OPEN, ACKNOWLEDGED, RESOLVED]
+      responses:
+        '200':
+          description: Paginated operational alerts with full diagnostic context
+  /api/v1/operator/alerts/{alertId}/acknowledge:
+    post:
+      operationId: acknowledgeAlert
+      parameters:
+        - name: alertId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Alert acknowledged
+  /api/v1/operator/alerts/{alertId}/resolve:
+    post:
+      operationId: resolveAlert
+      parameters:
+        - name: alertId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Alert manually resolved
+  /internal/v1/alerts/active:
+    get:
+      operationId: listInternalActiveAlerts
+      responses:
+        '200':
+          description: Active OPEN and ACKNOWLEDGED alerts for realtime snapshot bootstrap

@@ -1,0 +1,88 @@
+openapi: 3.1.0
+info:
+  title: TankSight Complaints Service API
+  version: 1.0.0
+servers:
+  - url: https://tanksight.localhost
+paths:
+  /api/v1/public/complaint-categories:
+    get:
+      operationId: listPublicComplaintCategories
+      responses:
+        '200':
+          description: Active complaint categories for citizen form
+  /api/v1/citizen/complaints:
+    get:
+      operationId: listMyComplaints
+      responses:
+        '200':
+          description: Paginated complaints owned by the authenticated citizen
+    post:
+      operationId: createComplaint
+      responses:
+        '201':
+          description: Complaint created using registered customer address and zone snapshot
+  /api/v1/citizen/complaints/{complaintId}:
+    get:
+      operationId: getMyComplaint
+      parameters:
+        - name: complaintId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Complaint details owned by the authenticated citizen
+        '404':
+          description: Complaint not found or not owned by caller
+  /api/v1/operator/complaints:
+    get:
+      operationId: listOperatorComplaints
+      responses:
+        '200':
+          description: Paginated complaints triage inbox
+  /api/v1/operator/complaints/{complaintId}:
+    patch:
+      operationId: updateOperatorComplaint
+      parameters:
+        - name: complaintId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Complaint transitioned (REVIEW, ASSIGN, or CLOSE)
+  /api/v1/crew/assignments:
+    get:
+      operationId: listCrewAssignments
+      responses:
+        '200':
+          description: Paginated assignments belonging to the authenticated crew user, enriched with addressSnapshot, zoneCode, categoryName, complaintDescription, and customerNumber
+  /api/v1/crew/assignments/{assignmentId}:
+    patch:
+      operationId: updateCrewAssignment
+      parameters:
+        - name: assignmentId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Assignment transitioned (START or RESOLVE) with optional resolutionNotes
+  /api/v1/admin/complaint-categories:
+    get:
+      operationId: listAdminComplaintCategories
+      responses:
+        '200':
+          description: All complaint categories
+    post:
+      operationId: createComplaintCategory
+      responses:
+        '201':
+          description: Complaint category created
