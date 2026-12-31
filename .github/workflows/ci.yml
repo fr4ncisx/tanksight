@@ -151,7 +151,7 @@ jobs:
           exit-code: '0'
 
       - name: Upload CycloneDX SBOM artifact
-        uses: actions/upload-artifact@v5
+        uses: actions/upload-artifact@v7
         with:
           name: tanksight-sbom-cdx
           path: sbom-cdx.json
