@@ -1,0 +1,2 @@
+ALTER TABLE users
+    ADD COLUMN verification_status VARCHAR(24) NOT NULL DEFAULT 'VERIFIED';

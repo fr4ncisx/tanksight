@@ -1,0 +1,15 @@
+ALTER TABLE users
+    ADD COLUMN first_name VARCHAR(80),
+    ADD COLUMN last_name VARCHAR(80),
+    ADD COLUMN birth_date DATE,
+    ADD COLUMN phone VARCHAR(32),
+    ADD COLUMN preferred_contact_channel VARCHAR(16),
+    ADD COLUMN street_name VARCHAR(120),
+    ADD COLUMN street_number VARCHAR(20),
+    ADD COLUMN apartment VARCHAR(40),
+    ADD COLUMN sector_code VARCHAR(64),
+    ADD COLUMN supply_relationship VARCHAR(24),
+    ADD COLUMN connection_type VARCHAR(24),
+    ADD COLUMN terms_accepted_at TIMESTAMPTZ,
+    ADD COLUMN truth_declared_at TIMESTAMPTZ,
+    ADD COLUMN alerts_opt_in BOOLEAN NOT NULL DEFAULT FALSE;
