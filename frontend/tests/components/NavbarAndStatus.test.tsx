@@ -4,7 +4,7 @@ import { MemoryRouter } from 'react-router-dom';
 import { afterEach, describe, expect, it, mock, spyOn } from 'bun:test';
 import { AuthProvider, useAuth } from '../../src/auth/AuthContext';
 import { Navbar } from '../../src/components/Navbar';
-import { StatusBadge } from '../../src/components/StatusBadge';
+import { ServiceConditionBadge, StatusBadge } from '../../src/components/StatusBadge';
 import { stubFetch } from '../utils';
 
 afterEach(() => {
@@ -27,19 +27,29 @@ function wrap(ui: React.ReactElement, initialEntries?: string[]) {
 }
 
 describe('StatusBadge', () => {
-  it('renders accessible labels for all four service statuses', () => {
+  it('renders accessible labels for all four service statuses and six service conditions', () => {
     render(
       <div>
         <StatusBadge status="NORMAL" />
         <StatusBadge status="AT_RISK" />
         <StatusBadge status="OUT_OF_SERVICE" />
         <StatusBadge status="SCHEDULED_CUT" />
+        <ServiceConditionBadge condition="NORMAL_PRESSURE" />
+        <ServiceConditionBadge condition="LOW_PRESSURE" />
+        <ServiceConditionBadge condition="SUPPLY_OUTAGE" />
+        <ServiceConditionBadge condition="EXTERNAL_FAULT" />
+        <ServiceConditionBadge condition="OTHER_FAULT" />
       </div>
     );
     expect(screen.getByText('Normal')).toBeInTheDocument();
     expect(screen.getByText('En riesgo')).toBeInTheDocument();
     expect(screen.getByText('Sin servicio')).toBeInTheDocument();
-    expect(screen.getByText('Corte programado')).toBeInTheDocument();
+    expect(screen.getAllByText('Corte programado').length).toBeGreaterThanOrEqual(1);
+    expect(screen.getByText('Presión normal')).toBeInTheDocument();
+    expect(screen.getByText('Baja presión')).toBeInTheDocument();
+    expect(screen.getByText('Corte de suministro')).toBeInTheDocument();
+    expect(screen.getByText('Falla externa')).toBeInTheDocument();
+    expect(screen.getByText('Otra falla')).toBeInTheDocument();
   });
 });
 
@@ -75,7 +85,7 @@ describe('Navbar and AuthProvider', () => {
 
     expect(screen.getAllByRole('link', { name: 'Estado de red' }).length).toBeGreaterThan(0);
     expect(screen.getAllByRole('link', { name: 'Cortes y alertas' }).length).toBeGreaterThan(0);
-    expect(screen.getAllByRole('link', { name: 'Caudales' }).length).toBeGreaterThan(0);
+    expect(screen.queryByRole('link', { name: 'Caudales' })).not.toBeInTheDocument();
     expect(screen.getAllByRole('link', { name: 'Ayuda' }).length).toBeGreaterThan(0);
     expect(screen.queryByRole('button', { name: 'Monitoreo' })).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Servicios' })).not.toBeInTheDocument();
@@ -87,6 +97,7 @@ describe('Navbar and AuthProvider', () => {
     const operationsTrigger = screen.getByRole('button', { name: 'Operación' });
     fireEvent.click(operationsTrigger);
     expect(screen.getByRole('menuitem', { name: /Panel operativo/i })).toBeInTheDocument();
+    expect(screen.getByRole('menuitem', { name: /Caudales/i })).toBeInTheDocument();
     expect(screen.getByRole('menuitem', { name: /Equipo de campo/i })).toBeInTheDocument();
     expect(screen.getByRole('menuitem', { name: /Administración/i })).toBeInTheDocument();
 
@@ -146,10 +157,6 @@ describe('Navbar and AuthProvider', () => {
           outOfServiceZones: 1,
           scheduledCutZones: 0,
           activeAlertsCount: 1,
-          totalInflowM3h: 100,
-          totalOutflowM3h: 90,
-          totalInflowLs: 27,
-          totalOutflowLs: 25,
           zones: [
             {
               id: 'z1',

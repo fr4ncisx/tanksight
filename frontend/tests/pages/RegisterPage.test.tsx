@@ -299,10 +299,6 @@ describe('RegisterPage error messages', () => {
           outOfServiceZones: 0,
           scheduledCutZones: 0,
           activeAlertsCount: 0,
-          totalInflowM3h: 0,
-          totalOutflowM3h: 0,
-          totalInflowLs: 0,
-          totalOutflowLs: 0,
           zones: [],
           activeAlerts: [],
           activeCuts: []

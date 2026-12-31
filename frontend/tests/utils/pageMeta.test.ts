@@ -16,7 +16,8 @@ describe('pageMetaForPath', () => {
     expect(meta.title).toBe('TankSight — Cortes y alertas');
     expect(meta.description).toContain('Cortes programados');
     expect(meta.indexable).toBe(true);
-    expect(pageMetaForPath('/flow').canonicalPath).toBe('/flows');
+    expect(pageMetaForPath('/operator/flows').indexable).toBe(false);
+    expect(pageMetaForPath('/operator/flows').canonicalPath).toBe('/operator/flows');
   });
 
   it('keeps page titles prefixed with TankSight and free of city or province names', () => {

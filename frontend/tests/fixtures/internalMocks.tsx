@@ -19,10 +19,6 @@ export function createOperatorEventSourceMock() {
               outOfServiceZones: 0,
               scheduledCutZones: 0,
               activeAlertsCount: 1,
-              totalInflowM3h: 100,
-              totalOutflowM3h: 120,
-              totalInflowLs: 27.8,
-              totalOutflowLs: 33.3,
               zones: [
                 {
                   id: 'z1',

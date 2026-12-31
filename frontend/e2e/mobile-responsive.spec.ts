@@ -8,7 +8,6 @@ const PUBLIC_ROUTES = [
   '/',
   '/tanks',
   '/cuts',
-  '/flows',
   '/access',
   '/accounts',
   '/privacy',
@@ -205,7 +204,7 @@ test('operator view fits mobile viewports', async ({ page }) => {
   const operator = getDemoAccount('operator');
   await login(page, operator.email, operator.password);
   await expect(page.getByRole('heading', { name: 'Panel operativo' })).toBeVisible();
-  await auditRoutes(page, ['/operator'], 'operator');
+  await auditRoutes(page, ['/operator', '/operator/flows'], 'operator');
 });
 
 test('crew view fits mobile viewports', async ({ page }) => {

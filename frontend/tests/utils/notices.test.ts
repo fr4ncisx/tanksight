@@ -15,10 +15,6 @@ const BASE_OVERVIEW: PublicOverview = {
   outOfServiceZones: 1,
   scheduledCutZones: 1,
   activeAlertsCount: 1,
-  totalInflowM3h: 900,
-  totalOutflowM3h: 850,
-  totalInflowLs: 250,
-  totalOutflowLs: 236,
   zones: [
     {
       id: 'z1',

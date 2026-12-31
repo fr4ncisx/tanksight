@@ -52,10 +52,6 @@ describe('OperatorPage and AdminPage', () => {
             outOfServiceZones: 0,
             scheduledCutZones: 0,
             activeAlertsCount: 0,
-            totalInflowM3h: 100,
-            totalOutflowM3h: 95,
-            totalInflowLs: 27.8,
-            totalOutflowLs: 26.4,
             zones: [],
             tanks: [
               {
@@ -138,10 +134,6 @@ describe('OperatorPage and AdminPage', () => {
               outOfServiceZones: 0,
               scheduledCutZones: 0,
               activeAlertsCount: 1,
-              totalInflowM3h: 100,
-              totalOutflowM3h: 120,
-              totalInflowLs: 27.8,
-              totalOutflowLs: 33.3,
               zones: [
                 {
                   id: 'z1',

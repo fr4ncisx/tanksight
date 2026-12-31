@@ -82,10 +82,6 @@ describe('CitizenPage', () => {
             outOfServiceZones: 0,
             scheduledCutZones: 0,
             activeAlertsCount: 0,
-            totalInflowM3h: 100,
-            totalOutflowM3h: 95,
-            totalInflowLs: 27.8,
-            totalOutflowLs: 26.4,
             zones: [
               {
                 id: 'z1',

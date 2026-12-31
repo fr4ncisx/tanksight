@@ -16,14 +16,20 @@ test('public portal loads with public tanks, zero private telemetry leakage, hov
     '/api/v1/public/overview',
     '/api/v1/public/zones',
     '/api/v1/public/alerts',
-    '/api/v1/public/scheduled-cuts',
-    '/api/v1/public/metrics/flow?range=24h'
+    '/api/v1/public/scheduled-cuts'
   ]) {
     const res = await request.get(endpoint);
     expect(res.ok(), endpoint).toBeTruthy();
     const text = await res.text();
-    expect(text, endpoint).not.toMatch(/etaMinutes|levelPct|levelMeters|volumeM3/);
+    expect(text, endpoint).not.toMatch(
+      /etaMinutes|levelPct|levelMeters|volumeM3|inflowM3h|outflowM3h|totalInflowM3h|totalOutflowM3h|totalInflowLs|totalOutflowLs/
+    );
   }
+
+  const publicFlowBlocked = await request.get('/api/v1/public/metrics/flow?range=24h');
+  expect([401, 403, 404]).toContain(publicFlowBlocked.status());
+  const operatorFlowBlocked = await request.get('/api/v1/operator/metrics/flow?range=24h');
+  expect([401, 403]).toContain(operatorFlowBlocked.status());
 
   const apiHeadersRes = await request.get('/api/v1/public/overview', {
     headers: { 'X-Correlation-Id': 'invalid value with spaces!' }
@@ -53,7 +59,8 @@ test('public portal loads with public tanks, zero private telemetry leakage, hov
   expect(overviewJson.tanks.length).toBeGreaterThanOrEqual(5);
 
   await expect(page.getByRole('region', { name: 'Mapa de cisternas y sectores' })).toBeVisible();
-  await expect(page.getByText('Acueducto Desvío Arijón')).toBeVisible();
+  await expect(page.getByText('Estado del suministro')).toBeVisible();
+  await expect(page.getByText(/m³\/h/)).toHaveCount(0);
   await expect(page.locator('.tank-marker')).toHaveCount(overviewJson.tanks.length);
   await expect(page.locator('.aqueduct-crossing-dot')).toHaveCount(0);
   await expect(page.locator('.street-pill-label')).toHaveCount(0);
@@ -72,13 +79,7 @@ test('public portal loads with public tanks, zero private telemetry leakage, hov
   await expect(page.getByRole('heading', { name: 'Alertas activas' })).toBeVisible();
 
   await page.goto('/flows');
-  await expect(page.getByRole('heading', { name: 'Caudales' })).toBeVisible();
-  await expect(page.getByRole('heading', { name: 'Caudal por tanque y cisterna' })).toBeVisible();
-  await page.getByRole('tab', { name: '7 días' }).click();
-  await expect(page.getByRole('tab', { name: '7 días' })).toHaveAttribute('aria-selected', 'true');
-  await page.getByRole('tab', { name: '30 días' }).click();
-  await expect(page.getByRole('tab', { name: '30 días' })).toHaveAttribute('aria-selected', 'true');
-  await page.getByRole('tab', { name: '24 horas' }).click();
+  await expect(page).toHaveURL(/\/$/);
 
   await page.goto('/privacy');
   await expect(page.getByRole('heading', { name: 'Política de privacidad' })).toBeVisible();

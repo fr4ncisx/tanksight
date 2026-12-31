@@ -6,18 +6,16 @@ describe('navOrder helpers', () => {
     expect(navKeyForPath('/')).toBe('map');
     expect(navKeyForPath('/tanks/')).toBe('map');
     expect(navKeyForPath('/cuts')).toBe('cuts');
-    expect(navKeyForPath('/flows')).toBe('flow');
-    expect(navKeyForPath('/flow')).toBe('flow');
     expect(navKeyForPath('/help')).toBe('help');
     expect(navKeyForPath('/operator')).toBe('operations');
+    expect(navKeyForPath('/operator/flows')).toBe('operations');
     expect(navKeyForPath('/crew/123')).toBe('operations');
     expect(navKeyForPath('/admin')).toBe('operations');
 
     expect(navOrderForPath('/')).toBe(0);
     expect(navOrderForPath('/cuts')).toBe(1);
-    expect(navOrderForPath('/flows')).toBe(2);
-    expect(navOrderForPath('/help')).toBe(3);
-    expect(navOrderForPath('/admin')).toBe(4);
+    expect(navOrderForPath('/help')).toBe(2);
+    expect(navOrderForPath('/admin')).toBe(3);
   });
 
   it('returns null for routes outside the main navbar', () => {
