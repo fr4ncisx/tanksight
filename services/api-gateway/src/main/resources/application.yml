@@ -1,0 +1,149 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: api-gateway
+  data:
+    redis:
+      host: ${REDIS_HOST}
+      port: ${REDIS_PORT}
+      password: ${REDIS_PASSWORD}
+  cloud:
+    consul:
+      host: ${CONSUL_HOST}
+      port: ${CONSUL_PORT}
+      discovery:
+        prefer-ip-address: true
+        health-check-path: /actuator/health/readiness
+        health-check-interval: 10s
+    loadbalancer:
+      eager-load:
+        clients:
+          - identity-service
+          - network-service
+          - telemetry-service
+          - alerting-service
+          - complaints-service
+          - realtime-service
+          - simulator-service
+    gateway:
+      server:
+        webflux:
+          routes:
+            - id: identity-auth-route
+              uri: ${GATEWAY_IDENTITY_ROUTE_URI}
+              predicates:
+                - Path=/api/v1/auth/**
+            - id: identity-operator-route
+              uri: ${GATEWAY_IDENTITY_ROUTE_URI}
+              predicates:
+                - Path=/api/v1/operator/crews
+            - id: identity-admin-route
+              uri: ${GATEWAY_IDENTITY_ROUTE_URI}
+              predicates:
+                - Path=/api/v1/admin/users/**,/api/v1/admin/customers/**
+            - id: network-public-route
+              uri: ${GATEWAY_NETWORK_ROUTE_URI}
+              predicates:
+                - Path=/api/v1/public/scheduled-cuts
+            - id: network-operator-route
+              uri: ${GATEWAY_NETWORK_ROUTE_URI}
+              predicates:
+                - Path=/api/v1/operator/supply-sources/**,/api/v1/operator/tanks/**,/api/v1/operator/zones/**,/api/v1/operator/scheduled-cuts/**
+            - id: network-admin-route
+              uri: ${GATEWAY_NETWORK_ROUTE_URI}
+              predicates:
+                - Path=/api/v1/admin/supply-sources/**,/api/v1/admin/tanks/**,/api/v1/admin/zones/**,/api/v1/admin/alert-rules/**
+            - id: telemetry-public-route
+              uri: ${GATEWAY_TELEMETRY_ROUTE_URI}
+              predicates:
+                - Path=/api/v1/public/metrics/flow
+            - id: telemetry-operator-route
+              uri: ${GATEWAY_TELEMETRY_ROUTE_URI}
+              predicates:
+                - Path=/api/v1/operator/telemetry/**
+            - id: simulator-admin-route
+              uri: ${GATEWAY_SIMULATOR_ROUTE_URI}
+              predicates:
+                - Path=/api/v1/admin/simulator/**
+            - id: alerting-public-route
+              uri: ${GATEWAY_ALERTING_ROUTE_URI}
+              predicates:
+                - Path=/api/v1/public/alerts
+            - id: alerting-operator-route
+              uri: ${GATEWAY_ALERTING_ROUTE_URI}
+              predicates:
+                - Path=/api/v1/operator/alerts/**
+            - id: realtime-public-route
+              uri: ${GATEWAY_REALTIME_ROUTE_URI}
+              predicates:
+                - Path=/api/v1/public/overview,/api/v1/public/zones,/api/v1/public/stream
+            - id: realtime-operator-route
+              uri: ${GATEWAY_REALTIME_ROUTE_URI}
+              predicates:
+                - Path=/api/v1/operator/dashboard,/api/v1/operator/stream
+            - id: complaints-public-route
+              uri: ${GATEWAY_COMPLAINTS_ROUTE_URI}
+              predicates:
+                - Path=/api/v1/public/complaint-categories
+            - id: complaints-citizen-route
+              uri: ${GATEWAY_COMPLAINTS_ROUTE_URI}
+              predicates:
+                - Path=/api/v1/citizen/complaints/**
+            - id: complaints-operator-route
+              uri: ${GATEWAY_COMPLAINTS_ROUTE_URI}
+              predicates:
+                - Path=/api/v1/operator/complaints/**
+            - id: complaints-crew-route
+              uri: ${GATEWAY_COMPLAINTS_ROUTE_URI}
+              predicates:
+                - Path=/api/v1/crew/assignments/**
+            - id: complaints-admin-route
+              uri: ${GATEWAY_COMPLAINTS_ROUTE_URI}
+              predicates:
+                - Path=/api/v1/admin/complaint-categories/**
+
+management:
+  endpoint:
+    health:
+      probes:
+        enabled: true
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+
+logging:
+  structured:
+    format:
+      console: ecs
+
+tanksight:
+  gateway:
+    access-cookie-name: ${COOKIE_ACCESS_NAME}
+    csrf-cookie-name: ${COOKIE_CSRF_NAME}
+    jwt-public-key-path: ${JWT_PUBLIC_KEY_PATH}
+    jwt-issuer: ${JWT_ISSUER}
+    jwt-audience: ${JWT_AUDIENCE}
+    cors-allowed-origins: ${CORS_ALLOWED_ORIGINS}
+    auth-rate-limit-max-requests: ${AUTH_RATE_LIMIT_MAX_REQUESTS}
+    auth-rate-limit-window-seconds: ${AUTH_RATE_LIMIT_WINDOW_SECONDS}
+    auth-session-rate-limit-max-requests: ${AUTH_SESSION_RATE_LIMIT_MAX_REQUESTS:120}
+    auth-session-rate-limit-window-seconds: ${AUTH_SESSION_RATE_LIMIT_WINDOW_SECONDS:60}
+    public-rate-limit-max-requests: ${PUBLIC_RATE_LIMIT_MAX_REQUESTS}
+    public-rate-limit-window-seconds: ${PUBLIC_RATE_LIMIT_WINDOW_SECONDS}
+    citizen-write-rate-limit-max-requests: ${CITIZEN_WRITE_RATE_LIMIT_MAX_REQUESTS}
+    citizen-write-rate-limit-window-seconds: ${CITIZEN_WRITE_RATE_LIMIT_WINDOW_SECONDS}
+    citizen-read-rate-limit-max-requests: ${CITIZEN_READ_RATE_LIMIT_MAX_REQUESTS:180}
+    citizen-read-rate-limit-window-seconds: ${CITIZEN_READ_RATE_LIMIT_WINDOW_SECONDS:60}
+    operator-rate-limit-max-requests: ${OPERATOR_RATE_LIMIT_MAX_REQUESTS:300}
+    operator-rate-limit-window-seconds: ${OPERATOR_RATE_LIMIT_WINDOW_SECONDS:60}
+    crew-rate-limit-max-requests: ${CREW_RATE_LIMIT_MAX_REQUESTS:180}
+    crew-rate-limit-window-seconds: ${CREW_RATE_LIMIT_WINDOW_SECONDS:60}
+    admin-rate-limit-max-requests: ${ADMIN_RATE_LIMIT_MAX_REQUESTS:180}
+    admin-rate-limit-window-seconds: ${ADMIN_RATE_LIMIT_WINDOW_SECONDS:60}
+    circuit-breaker-failure-threshold: ${CIRCUIT_BREAKER_FAILURE_THRESHOLD:5}
+    circuit-breaker-open-duration-seconds: ${CIRCUIT_BREAKER_OPEN_DURATION_SECONDS:30}
+    circuit-breaker-half-open-success-threshold: ${CIRCUIT_BREAKER_HALF_OPEN_SUCCESS_THRESHOLD:2}
+    trusted-proxy-cidrs: ${TRUSTED_PROXY_CIDRS}
