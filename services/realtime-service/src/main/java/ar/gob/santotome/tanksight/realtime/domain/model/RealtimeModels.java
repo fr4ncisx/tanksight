@@ -44,9 +44,7 @@ public final class RealtimeModels {
       String name,
       double latitude,
       double longitude,
-      String dataConfidence,
-      double inflowM3h,
-      double outflowM3h) {}
+      String dataConfidence) {}
 
   public record PublicZoneView(
       UUID id,
@@ -55,6 +53,7 @@ public final class RealtimeModels {
       UUID tankId,
       String polygonGeoJson,
       ServiceStatus status,
+      ServiceCondition serviceCondition,
       int activeAlertsCount,
       Instant updatedAt) {}
 
@@ -85,6 +84,7 @@ public final class RealtimeModels {
       String severity,
       String status,
       String derivedZoneStatus,
+      ServiceCondition serviceCondition,
       String publicMessage,
       Instant openedAt,
       Instant resolvedAt) {}
@@ -101,16 +101,13 @@ public final class RealtimeModels {
 
   public record PublicOverviewView(
       Instant updatedAt,
+      ServiceCondition overallCondition,
       int totalZones,
       int normalZones,
       int atRiskZones,
       int outOfServiceZones,
       int scheduledCutZones,
       int activeAlertsCount,
-      double totalInflowM3h,
-      double totalOutflowM3h,
-      double totalInflowLs,
-      double totalOutflowLs,
       List<PublicZoneView> zones,
       List<PublicTankView> tanks,
       List<PublicAlertSnapshot> activeAlerts,

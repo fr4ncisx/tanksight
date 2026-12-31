@@ -8,6 +8,7 @@ import ar.gob.santotome.tanksight.realtime.domain.model.RealtimeModels.PublicZon
 import ar.gob.santotome.tanksight.realtime.domain.model.RealtimeModels.ScheduledCutSnapshot;
 import ar.gob.santotome.tanksight.realtime.domain.model.RealtimeModels.TankSnapshot;
 import ar.gob.santotome.tanksight.realtime.domain.model.RealtimeModels.ZoneSnapshot;
+import ar.gob.santotome.tanksight.realtime.domain.model.ServiceCondition;
 import ar.gob.santotome.tanksight.realtime.domain.model.ServiceStatus;
 import java.time.Instant;
 import java.util.Comparator;
@@ -60,6 +61,70 @@ public final class ZoneStatusProjector {
     return ServiceStatus.NORMAL;
   }
 
+  public static ServiceCondition deriveServiceCondition(
+      UUID zoneId, ServiceStatus status, List<AlertSnapshot> activeAlerts) {
+    if (status == ServiceStatus.SCHEDULED_CUT) {
+      return ServiceCondition.SCHEDULED_CUT;
+    }
+    if (status == ServiceStatus.NORMAL) {
+      return ServiceCondition.NORMAL_PRESSURE;
+    }
+    List<AlertSnapshot> zoneAlerts =
+        activeAlerts.stream()
+            .filter(a -> zoneId.equals(a.zoneId()) && isActive(a.status()))
+            .toList();
+    boolean hasExternalFault =
+        zoneAlerts.stream().anyMatch(a -> "LOW_INFLOW".equalsIgnoreCase(a.ruleType()));
+    if (hasExternalFault) {
+      return ServiceCondition.EXTERNAL_FAULT;
+    }
+    if (status == ServiceStatus.OUT_OF_SERVICE) {
+      return ServiceCondition.SUPPLY_OUTAGE;
+    }
+    boolean hasLowPressure =
+        zoneAlerts.stream().anyMatch(a -> isLowPressureRule(a.ruleType()));
+    return hasLowPressure ? ServiceCondition.LOW_PRESSURE : ServiceCondition.OTHER_FAULT;
+  }
+
+  public static ServiceCondition deriveAlertCondition(AlertSnapshot alert) {
+    if (!isActive(alert.status())) {
+      return ServiceCondition.NORMAL_PRESSURE;
+    }
+    if ("LOW_INFLOW".equalsIgnoreCase(alert.ruleType())) {
+      return ServiceCondition.EXTERNAL_FAULT;
+    }
+    if ("OUT_OF_SERVICE".equalsIgnoreCase(alert.derivedZoneStatus())) {
+      return ServiceCondition.SUPPLY_OUTAGE;
+    }
+    if (isLowPressureRule(alert.ruleType())) {
+      return ServiceCondition.LOW_PRESSURE;
+    }
+    return ServiceCondition.OTHER_FAULT;
+  }
+
+  public static ServiceCondition deriveOverallCondition(
+      List<PublicZoneView> publicZones, List<AlertSnapshot> activeAlerts) {
+    boolean hasExternalFault =
+        activeAlerts.stream()
+            .anyMatch(a -> isActive(a.status()) && "LOW_INFLOW".equalsIgnoreCase(a.ruleType()));
+    if (hasExternalFault) {
+      return ServiceCondition.EXTERNAL_FAULT;
+    }
+    if (publicZones.stream().anyMatch(z -> z.serviceCondition() == ServiceCondition.SUPPLY_OUTAGE)) {
+      return ServiceCondition.SUPPLY_OUTAGE;
+    }
+    if (publicZones.stream().anyMatch(z -> z.serviceCondition() == ServiceCondition.SCHEDULED_CUT)) {
+      return ServiceCondition.SCHEDULED_CUT;
+    }
+    if (publicZones.stream().anyMatch(z -> z.serviceCondition() == ServiceCondition.LOW_PRESSURE)) {
+      return ServiceCondition.LOW_PRESSURE;
+    }
+    if (publicZones.stream().anyMatch(z -> z.serviceCondition() == ServiceCondition.OTHER_FAULT)) {
+      return ServiceCondition.OTHER_FAULT;
+    }
+    return ServiceCondition.NORMAL_PRESSURE;
+  }
+
   public static PublicOverviewView buildPublicOverview(
       List<ZoneSnapshot> zones,
       List<TankSnapshot> tanks,
@@ -74,10 +139,20 @@ public final class ZoneStatusProjector {
             .map(
                 z -> {
                   ServiceStatus status = deriveZoneStatus(z.id(), activeAlerts, cuts, now);
+                  ServiceCondition condition =
+                      deriveServiceCondition(z.id(), status, activeAlerts);
                   int count =
                       (int) activeAlerts.stream().filter(a -> z.id().equals(a.zoneId())).count();
                   return new PublicZoneView(
-                      z.id(), z.code(), z.name(), z.tankId(), z.polygonGeoJson(), status, count, now);
+                      z.id(),
+                      z.code(),
+                      z.name(),
+                      z.tankId(),
+                      z.polygonGeoJson(),
+                      status,
+                      condition,
+                      count,
+                      now);
                 })
             .toList();
 
@@ -94,9 +169,6 @@ public final class ZoneStatusProjector {
       }
     }
 
-    double totalInM3h = round2(tanks.stream().mapToDouble(TankSnapshot::inflowM3h).sum());
-    double totalOutM3h = round2(tanks.stream().mapToDouble(TankSnapshot::outflowM3h).sum());
-
     List<PublicAlertSnapshot> publicAlerts =
         activeAlerts.stream()
             .map(
@@ -109,6 +181,7 @@ public final class ZoneStatusProjector {
                         a.severity(),
                         a.status(),
                         a.derivedZoneStatus(),
+                        deriveAlertCondition(a),
                         a.publicMessage(),
                         a.openedAt(),
                         a.resolvedAt()))
@@ -134,34 +207,33 @@ public final class ZoneStatusProjector {
                         t.name(),
                         t.latitude(),
                         t.longitude(),
-                        t.dataConfidence(),
-                        round2(t.inflowM3h()),
-                        round2(t.outflowM3h())))
+                        t.dataConfidence()))
             .toList();
+
+    ServiceCondition overallCondition = deriveOverallCondition(publicZones, activeAlerts);
 
     return new PublicOverviewView(
         now,
+        overallCondition,
         publicZones.size(),
         normal,
         atRisk,
         outOfService,
         scheduledCut,
         publicAlerts.size(),
-        totalInM3h,
-        totalOutM3h,
-        round2(totalInM3h / 3.6),
-        round2(totalOutM3h / 3.6),
         publicZones,
         publicTanks,
         publicAlerts,
         activeCuts);
   }
 
-  private static boolean isActive(String status) {
-    return "OPEN".equalsIgnoreCase(status) || "ACKNOWLEDGED".equalsIgnoreCase(status);
+  private static boolean isLowPressureRule(String ruleType) {
+    return "LOW_OUTFLOW".equalsIgnoreCase(ruleType)
+        || "LOW_LEVEL".equalsIgnoreCase(ruleType)
+        || "COMPLAINT_CLUSTER".equalsIgnoreCase(ruleType);
   }
 
-  private static double round2(double value) {
-    return Math.round(value * 100.0) / 100.0;
+  private static boolean isActive(String status) {
+    return "OPEN".equalsIgnoreCase(status) || "ACKNOWLEDGED".equalsIgnoreCase(status);
   }
 }

@@ -10,13 +10,13 @@ paths:
       operationId: getPublicOverview
       responses:
         '200':
-          description: Sanitized city-wide public overview without tank details
+          description: Sanitized public service-condition overview without numeric flow or tank metrics
   /api/v1/public/zones:
     get:
       operationId: getPublicZones
       responses:
         '200':
-          description: Public zones with GeoJSON polygons and derived service status
+          description: Public zones with GeoJSON polygons, status, and derived serviceCondition
   /api/v1/public/stream:
     get:
       operationId: streamPublicEvents

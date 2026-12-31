@@ -15,6 +15,7 @@ import ar.gob.santotome.tanksight.realtime.domain.model.RealtimeModels.PublicOve
 import ar.gob.santotome.tanksight.realtime.domain.model.RealtimeModels.PublicTankView;
 import ar.gob.santotome.tanksight.realtime.domain.model.RealtimeModels.PublicZoneView;
 import ar.gob.santotome.tanksight.realtime.domain.model.RealtimeModels.StreamEnvelope;
+import ar.gob.santotome.tanksight.realtime.domain.model.ServiceCondition;
 import ar.gob.santotome.tanksight.realtime.domain.model.ServiceStatus;
 import ar.gob.santotome.tanksight.realtime.infrastructure.config.RealtimeProperties;
 import ar.gob.santotome.tanksight.realtime.infrastructure.in.messaging.RealtimeKafkaListeners;
@@ -79,23 +80,27 @@ class RealtimeAdaptersAndContractTest {
     UUID tankId = UUID.randomUUID();
     PublicZoneView zone =
         new PublicZoneView(
-            UUID.randomUUID(), "ZONE-NORTE", "Zona Norte", tankId, "{}", ServiceStatus.NORMAL, 0, NOW);
+            UUID.randomUUID(),
+            "ZONE-NORTE",
+            "Zona Norte",
+            tankId,
+            "{}",
+            ServiceStatus.NORMAL,
+            ServiceCondition.NORMAL_PRESSURE,
+            0,
+            NOW);
     PublicTankView tank =
-        new PublicTankView(
-            tankId, "TANK-CENTRAL", "Tanque Central", -31.66512, -60.77612, "VERIFIED", 100.0, 80.0);
+        new PublicTankView(tankId, "TANK-CENTRAL", "Tanque Central", -31.66512, -60.77612, "VERIFIED");
     PublicOverviewView overview =
         new PublicOverviewView(
             NOW,
+            ServiceCondition.NORMAL_PRESSURE,
             1,
             1,
             0,
             0,
             0,
             0,
-            100.0,
-            80.0,
-            27.8,
-            22.2,
             List.of(zone),
             List.of(tank),
             List.of(),
@@ -125,8 +130,19 @@ class RealtimeAdaptersAndContractTest {
             .expectBody(String.class)
             .returnResult()
             .getResponseBody();
-    assertThat(body).contains("TANK-CENTRAL", "tankId", "-31.66512", "inflowM3h", "outflowM3h");
-    assertThat(body).doesNotContain("etaMinutes", "levelPct", "levelMeters", "volumeM3");
+    assertThat(body).contains("TANK-CENTRAL", "tankId", "-31.66512", "NORMAL_PRESSURE");
+    assertThat(body)
+        .doesNotContain(
+            "etaMinutes",
+            "levelPct",
+            "levelMeters",
+            "volumeM3",
+            "inflowM3h",
+            "outflowM3h",
+            "totalInflowM3h",
+            "totalOutflowM3h",
+            "totalInflowLs",
+            "totalOutflowLs");
 
     client
         .get()
@@ -227,7 +243,7 @@ class RealtimeAdaptersAndContractTest {
     when(redis.opsForValue()).thenReturn(ops);
     PublicOverviewView view =
         new PublicOverviewView(
-            NOW, 0, 0, 0, 0, 0, 0, 0.0, 0.0, 0.0, 0.0, List.of(), List.of(), List.of(), List.of());
+            NOW, ServiceCondition.NORMAL_PRESSURE, 0, 0, 0, 0, 0, 0, List.of(), List.of(), List.of(), List.of());
     String serialized = jsonMapper.writeValueAsString(view);
     when(ops.set("tanksight:realtime:public-overview", serialized, Duration.ofSeconds(300)))
         .thenReturn(Mono.just(true));

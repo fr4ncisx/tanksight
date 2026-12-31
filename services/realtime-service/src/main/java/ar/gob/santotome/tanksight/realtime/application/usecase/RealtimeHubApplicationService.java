@@ -191,6 +191,7 @@ public class RealtimeHubApplicationService implements RealtimeHubUseCase {
             alert.severity(),
             alert.status(),
             alert.derivedZoneStatus(),
+            ZoneStatusProjector.deriveAlertCondition(alert),
             alert.publicMessage(),
             alert.openedAt(),
             alert.resolvedAt());

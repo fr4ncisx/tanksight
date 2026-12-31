@@ -12,6 +12,7 @@ import ar.gob.santotome.tanksight.realtime.domain.model.RealtimeModels.PublicOve
 import ar.gob.santotome.tanksight.realtime.domain.model.RealtimeModels.ScheduledCutSnapshot;
 import ar.gob.santotome.tanksight.realtime.domain.model.RealtimeModels.TankSnapshot;
 import ar.gob.santotome.tanksight.realtime.domain.model.RealtimeModels.ZoneSnapshot;
+import ar.gob.santotome.tanksight.realtime.domain.model.ServiceCondition;
 import ar.gob.santotome.tanksight.realtime.domain.model.ServiceStatus;
 import ar.gob.santotome.tanksight.realtime.domain.port.RealtimePorts.BootstrapClientPort;
 import ar.gob.santotome.tanksight.realtime.domain.port.RealtimePorts.SnapshotStorePort;
@@ -74,7 +75,7 @@ class RealtimeHubApplicationServiceTest {
             overview -> {
               assertThat(overview.totalZones()).isEqualTo(1);
               assertThat(overview.scheduledCutZones()).isEqualTo(1);
-              assertThat(overview.totalInflowM3h()).isEqualTo(50.0);
+              assertThat(overview.overallCondition()).isEqualTo(ServiceCondition.SCHEDULED_CUT);
               assertThat(overview.activeAlertsCount()).isEqualTo(1);
               assertThat(overview.tanks()).hasSize(1);
               assertThat(overview.tanks().get(0).code()).isEqualTo("CIST-NORTE");
