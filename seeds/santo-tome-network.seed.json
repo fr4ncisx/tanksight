@@ -1,0 +1,217 @@
+{
+  "supplySources": [
+    {
+      "code": "SRC-ACUEDUCTO-ARIJON",
+      "name": "Acueducto Desvío Arijón",
+      "sourceType": "AQUEDUCT",
+      "nominalInflowM3h": 900,
+      "dataConfidence": "VERIFIED",
+      "active": true
+    },
+    {
+      "code": "SRC-PERFORACIONES-LOCALES",
+      "name": "Sistema de Perforaciones Locales",
+      "sourceType": "WELL_FIELD",
+      "nominalInflowM3h": 350,
+      "dataConfidence": "ESTIMATED",
+      "active": true
+    }
+  ],
+  "tanks": [
+    {
+      "code": "ST-T01",
+      "name": "Tanque Central · Cisterna Norte",
+      "geometryType": "PRISMATIC",
+      "radiusMeters": null,
+      "baseAreaM2": 1050,
+      "maxHeightMeters": 4,
+      "latitude": -31.66512,
+      "longitude": -60.77612,
+      "baselineInflowM3h": 380,
+      "baselineOutflowM3h": 355,
+      "supplySourceCode": "SRC-ACUEDUCTO-ARIJON",
+      "upstreamTankCode": null,
+      "dataConfidence": "VERIFIED",
+      "active": true
+    },
+    {
+      "code": "ST-C01",
+      "name": "Cisterna Sur",
+      "geometryType": "PRISMATIC",
+      "radiusMeters": null,
+      "baseAreaM2": 1750,
+      "maxHeightMeters": 4,
+      "latitude": -31.68854,
+      "longitude": -60.76058,
+      "baselineInflowM3h": 340,
+      "baselineOutflowM3h": 320,
+      "supplySourceCode": "SRC-ACUEDUCTO-ARIJON",
+      "upstreamTankCode": null,
+      "dataConfidence": "VERIFIED",
+      "active": true
+    },
+    {
+      "code": "ST-T02",
+      "name": "Tanque Elevado General Paz",
+      "geometryType": "CYLINDRICAL",
+      "radiusMeters": 7.5,
+      "baseAreaM2": null,
+      "maxHeightMeters": 6,
+      "latitude": -31.67672,
+      "longitude": -60.76471,
+      "baselineInflowM3h": 105,
+      "baselineOutflowM3h": 75,
+      "supplySourceCode": "SRC-ACUEDUCTO-ARIJON",
+      "upstreamTankCode": "ST-C01",
+      "dataConfidence": "ESTIMATED",
+      "active": true
+    },
+    {
+      "code": "ST-T03",
+      "name": "Tanque Monseñor Zazpe",
+      "geometryType": "CYLINDRICAL",
+      "radiusMeters": 7,
+      "baseAreaM2": null,
+      "maxHeightMeters": 5.5,
+      "latitude": -31.68485,
+      "longitude": -60.76701,
+      "baselineInflowM3h": 90,
+      "baselineOutflowM3h": 85,
+      "supplySourceCode": "SRC-ACUEDUCTO-ARIJON",
+      "upstreamTankCode": "ST-C01",
+      "dataConfidence": "VERIFIED",
+      "active": true
+    },
+    {
+      "code": "ST-C02",
+      "name": "Cisterna Luján Oeste",
+      "geometryType": "PRISMATIC",
+      "radiusMeters": null,
+      "baseAreaM2": 80,
+      "maxHeightMeters": 2.5,
+      "latitude": -31.68337,
+      "longitude": -60.78282,
+      "baselineInflowM3h": 120,
+      "baselineOutflowM3h": 110,
+      "supplySourceCode": "SRC-PERFORACIONES-LOCALES",
+      "upstreamTankCode": null,
+      "dataConfidence": "VERIFIED",
+      "active": true
+    },
+    {
+      "code": "ST-C03",
+      "name": "Cisterna Adelina Centro Oeste",
+      "geometryType": "PRISMATIC",
+      "radiusMeters": null,
+      "baseAreaM2": 50,
+      "maxHeightMeters": 3,
+      "latitude": -31.69096,
+      "longitude": -60.78051,
+      "baselineInflowM3h": 45,
+      "baselineOutflowM3h": 40,
+      "supplySourceCode": "SRC-ACUEDUCTO-ARIJON",
+      "upstreamTankCode": null,
+      "dataConfidence": "ESTIMATED",
+      "active": true
+    }
+  ],
+  "zones": [
+    {
+      "code": "ZONE-CENTRO",
+      "name": "Sector Tanque Central",
+      "tankCode": "ST-T01",
+      "polygonGeoJson": "{\"type\":\"Polygon\",\"coordinates\":[[[-60.7789,-31.6711],[-60.7689,-31.6728],[-60.77116,-31.67569],[-60.755,-31.67808],[-60.75309,-31.67303],[-60.75177,-31.67099],[-60.75127,-31.66747],[-60.75696,-31.66334],[-60.75689,-31.65717],[-60.75792,-31.65714],[-60.76256,-31.65636],[-60.76297,-31.65618],[-60.77805,-31.65371],[-60.7789,-31.66499],[-60.7789,-31.6711]]]}",
+      "active": true
+    },
+    {
+      "code": "ZONE-LUJAN-OESTE",
+      "name": "Villa Luján Oeste",
+      "tankCode": "ST-C02",
+      "polygonGeoJson": "{\"type\":\"Polygon\",\"coordinates\":[[[-60.80683,-31.68131],[-60.77944,-31.68626],[-60.77504,-31.68053],[-60.77116,-31.67569],[-60.7689,-31.6728],[-60.7789,-31.6711],[-60.79418,-31.66826],[-60.79592,-31.66739],[-60.79756,-31.66761],[-60.79936,-31.66735],[-60.80703,-31.68034],[-60.80683,-31.68131]]]}",
+      "active": true
+    },
+    {
+      "code": "ZONE-GRAL-PAZ",
+      "name": "Barrio General Paz",
+      "tankCode": "ST-T02",
+      "polygonGeoJson": "{\"type\":\"Polygon\",\"coordinates\":[[[-60.77504,-31.68053],[-60.77348,-31.68048],[-60.75942,-31.68274],[-60.75755,-31.68304],[-60.75297,-31.6839],[-60.75297,-31.6814],[-60.755,-31.67808],[-60.77116,-31.67569],[-60.77504,-31.68053]]]}",
+      "active": true
+    },
+    {
+      "code": "ZONE-ZAZPE",
+      "name": "Barrio Monseñor Zazpe",
+      "tankCode": "ST-T03",
+      "polygonGeoJson": "{\"type\":\"Polygon\",\"coordinates\":[[[-60.77944,-31.68626],[-60.76082,-31.68973],[-60.75942,-31.68274],[-60.77348,-31.68048],[-60.77504,-31.68053],[-60.77944,-31.68626]]]}",
+      "active": true
+    },
+    {
+      "code": "ZONE-ADELINA",
+      "name": "Adelina Este y Sur",
+      "tankCode": "ST-C01",
+      "polygonGeoJson": "{\"type\":\"Polygon\",\"coordinates\":[[[-60.76278,-31.69759],[-60.75662,-31.69868],[-60.74922,-31.698],[-60.74924,-31.69678],[-60.76012,-31.69475],[-60.75872,-31.68882],[-60.75845,-31.68767],[-60.7576,-31.6833],[-60.75755,-31.68304],[-60.75942,-31.68274],[-60.76082,-31.68973],[-60.76202,-31.69444],[-60.76278,-31.69759]]]}",
+      "active": true
+    },
+    {
+      "code": "ZONE-ADELINA-CO",
+      "name": "Adelina Oeste y Centro",
+      "tankCode": "ST-C03",
+      "polygonGeoJson": "{\"type\":\"Polygon\",\"coordinates\":[[[-60.79521,-31.69188],[-60.76278,-31.69759],[-60.76202,-31.69444],[-60.76082,-31.68973],[-60.77944,-31.68626],[-60.80683,-31.68131],[-60.81174,-31.68591],[-60.7995,-31.6908],[-60.79521,-31.69188]]]}",
+      "active": true
+    }
+  ],
+  "alertRules": [
+    {
+      "ruleType": "CRITICAL_LEVEL",
+      "tankCode": null,
+      "thresholdValue": 20,
+      "windowMinutes": null,
+      "confirmationReadings": 2,
+      "severity": "CRITICAL",
+      "enabled": true
+    },
+    {
+      "ruleType": "LOW_ETA",
+      "tankCode": null,
+      "thresholdValue": 120,
+      "windowMinutes": null,
+      "confirmationReadings": 2,
+      "severity": "WARNING",
+      "enabled": true
+    },
+    {
+      "ruleType": "LOW_INFLOW",
+      "tankCode": null,
+      "thresholdValue": 60,
+      "windowMinutes": null,
+      "confirmationReadings": 2,
+      "severity": "WARNING",
+      "enabled": true
+    },
+    {
+      "ruleType": "LOW_OUTFLOW",
+      "tankCode": null,
+      "thresholdValue": 50,
+      "windowMinutes": null,
+      "confirmationReadings": 2,
+      "severity": "CRITICAL",
+      "enabled": true
+    },
+    {
+      "ruleType": "COMPLAINT_CLUSTER",
+      "tankCode": null,
+      "thresholdValue": 5,
+      "windowMinutes": 30,
+      "confirmationReadings": 1,
+      "severity": "CRITICAL",
+      "enabled": true
+    }
+  ],
+  "scheduledCuts": [
+    {
+      "zoneCode": "ZONE-ADELINA",
+      "offsetStartHours": 2,
+      "durationHours": 4,
+      "reason": "Mantenimiento preventivo de válvula reguladora en red sur"
+    }
+  ]
+}

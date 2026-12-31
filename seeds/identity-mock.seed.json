@@ -1,0 +1,116 @@
+{
+  "renaperRecords": [
+    {
+      "dni": "30111222",
+      "fullName": "Lucía Fernández",
+      "birthDate": "1988-04-12",
+      "alive": true
+    },
+    {
+      "dni": "32444555",
+      "fullName": "Martín Gómez",
+      "birthDate": "1991-09-25",
+      "alive": true
+    },
+    {
+      "dni": "35777888",
+      "fullName": "Carla Benítez",
+      "birthDate": "1995-01-18",
+      "alive": true
+    },
+    {
+      "dni": "28999000",
+      "fullName": "Roberto Díaz",
+      "birthDate": "1982-11-03",
+      "alive": true
+    },
+    {
+      "dni": "40123456",
+      "fullName": "Sofía Morales",
+      "birthDate": "1999-06-30",
+      "alive": true
+    },
+    {
+      "dni": "38555444",
+      "fullName": "Diego Navarro",
+      "birthDate": "1994-07-14",
+      "alive": true
+    },
+    {
+      "dni": "41222333",
+      "fullName": "Valentina Ríos",
+      "birthDate": "2001-03-08",
+      "alive": true
+    }
+  ],
+  "customerRegistry": [
+    {
+      "customerNumber": "10000101",
+      "dni": "30111222",
+      "fullName": "Lucía Fernández",
+      "address": "Av. 7 de Marzo 1840, Santo Tomé",
+      "zoneCode": "ZONE-CENTRO",
+      "active": true
+    },
+    {
+      "customerNumber": "10000102",
+      "dni": "32444555",
+      "fullName": "Martín Gómez",
+      "address": "Iriondo 2450, Barrio General Paz, Santo Tomé",
+      "zoneCode": "ZONE-GRAL-PAZ",
+      "active": true
+    },
+    {
+      "customerNumber": "10000103",
+      "dni": "35777888",
+      "fullName": "Carla Benítez",
+      "address": "4 de Enero 3120, Villa Luján Oeste, Santo Tomé",
+      "zoneCode": "ZONE-LUJAN-OESTE",
+      "active": true
+    },
+    {
+      "customerNumber": "10000104",
+      "dni": "28999000",
+      "fullName": "Roberto Díaz",
+      "address": "Maciá 4150, Barrio Monseñor Zazpe, Santo Tomé",
+      "zoneCode": "ZONE-ZAZPE",
+      "active": true
+    },
+    {
+      "customerNumber": "10000105",
+      "dni": "40123456",
+      "fullName": "Sofía Morales",
+      "address": "Av. Luján 2890, Adelina Este, Santo Tomé",
+      "zoneCode": "ZONE-ADELINA",
+      "active": true
+    }
+  ],
+  "demoAccounts": [
+    {
+      "email": "admin@tanksight.localhost",
+      "fullName": "Administrador Municipal",
+      "roles": ["ADMIN"],
+      "passwordEnvKey": "DEMO_ADMIN_PASSWORD"
+    },
+    {
+      "email": "operator@tanksight.localhost",
+      "fullName": "Operador Sala de Control",
+      "roles": ["OPERATOR"],
+      "passwordEnvKey": "DEMO_OPERATOR_PASSWORD"
+    },
+    {
+      "email": "crew@tanksight.localhost",
+      "fullName": "Cuadrilla Zona Sur",
+      "roles": ["CREW"],
+      "passwordEnvKey": "DEMO_CREW_PASSWORD"
+    },
+    {
+      "email": "citizen@tanksight.localhost",
+      "dni": "30111222",
+      "customerNumber": "10000101",
+      "fullName": "Lucía Fernández",
+      "roles": ["CITIZEN"],
+      "passwordEnvKey": "DEMO_CITIZEN_PASSWORD"
+    }
+  ]
+}

@@ -1,0 +1,34 @@
+{
+  "categories": [
+    {
+      "code": "NO_WATER",
+      "name": "Sin agua",
+      "description": "Falta total de suministro en el domicilio",
+      "active": true
+    },
+    {
+      "code": "LOW_PRESSURE",
+      "name": "Baja presión",
+      "description": "Caudal o presión insuficiente en red domiciliaria",
+      "active": true
+    },
+    {
+      "code": "TURBID_WATER",
+      "name": "Agua turbia",
+      "description": "Coloración o sedimentos visibles en el suministro",
+      "active": true
+    },
+    {
+      "code": "STREET_LEAK",
+      "name": "Pérdida en vía pública",
+      "description": "Pérdida visible en vereda o calzada",
+      "active": true
+    },
+    {
+      "code": "OTHER",
+      "name": "Otro",
+      "description": "Otra incidencia vinculada al servicio de agua potable",
+      "active": true
+    }
+  ]
+}
