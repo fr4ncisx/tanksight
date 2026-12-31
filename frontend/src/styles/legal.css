@@ -1,0 +1,235 @@
+@layer components {
+.page-shell,
+.legal-shell {
+  animation: view-enter var(--motion-slow) var(--ease-out);
+}
+
+.route-stage.is-forward .page-shell,
+.route-stage.is-forward .legal-shell,
+.route-stage.is-backward .page-shell,
+.route-stage.is-backward .legal-shell {
+  animation: none;
+}
+
+.legal-shell {
+  width: 100%;
+  max-width: 1360px;
+  margin: 0 auto;
+  padding: var(--space-4);
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  gap: var(--space-4);
+}
+
+.legal-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.legal-header-copy {
+  min-width: 0;
+  flex: 1 1 320px;
+}
+
+.legal-header-copy h1 {
+  font-size: 26px;
+  letter-spacing: -0.02em;
+  color: var(--ink-primary);
+  margin-bottom: 4px;
+}
+
+.legal-nav-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.legal-tabs {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  box-sizing: border-box;
+  height: 44px;
+  max-width: 100%;
+  gap: 4px;
+  padding: 4px;
+  border-radius: var(--radius-sm);
+  background: var(--surface-inset);
+  border: 1px solid var(--border-subtle);
+}
+
+.legal-active-pill {
+  position: absolute;
+  left: 0;
+  top: 50%;
+  height: 34px;
+  border-radius: calc(var(--radius-sm) - 2px);
+  background: var(--surface-card);
+  box-shadow: var(--shadow-control);
+  pointer-events: none;
+  opacity: 0;
+  z-index: 0;
+  transition: opacity var(--motion-fast) var(--ease-out);
+}
+
+.legal-active-pill.is-visible {
+  opacity: 1;
+}
+
+.legal-active-pill.is-animated {
+  transition:
+    transform var(--motion-base) var(--ease-out),
+    width var(--motion-base) var(--ease-out),
+    opacity var(--motion-fast) var(--ease-out);
+}
+
+.legal-tab {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 34px;
+  padding: 0 var(--space-3);
+  border-radius: calc(var(--radius-sm) - 2px);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink-secondary);
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background var(--motion-fast) var(--ease-out), color var(--motion-fast) var(--ease-out);
+}
+
+.legal-tab:hover {
+  color: var(--ink-primary);
+}
+
+.legal-tab.active {
+  background: var(--surface-card);
+  color: var(--brand-primary);
+  box-shadow: var(--shadow-control);
+}
+
+.legal-tabs.has-pill .legal-tab.active {
+  background: transparent;
+  box-shadow: none;
+}
+
+.legal-body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.legal-body.is-forward {
+  animation: view-enter-forward var(--motion-base) var(--ease-out);
+}
+
+.legal-body.is-backward {
+  animation: view-enter-backward var(--motion-base) var(--ease-out);
+}
+
+.legal-grid {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.legal-grid-3 {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.legal-grid-2 {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.legal-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-4);
+}
+
+.legal-card h2 {
+  font-size: 16px;
+  color: var(--ink-primary);
+}
+
+.legal-card h3 {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--ink-secondary);
+  margin-top: var(--space-1);
+}
+
+.legal-card-head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--brand-primary);
+}
+
+.legal-text {
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--ink-secondary);
+}
+
+.legal-list {
+  list-style: disc;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding-left: 18px;
+  font-size: 13.5px;
+  line-height: 1.45;
+  color: var(--ink-secondary);
+}
+
+.legal-list strong {
+  color: var(--ink-primary);
+}
+
+.legal-table {
+  width: 100%;
+  font-size: 13px;
+}
+
+.legal-table th,
+.legal-table td {
+  white-space: normal;
+  vertical-align: middle;
+}
+
+.legal-endpoints {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+  font-size: 11.5px;
+}
+
+.legal-endpoints span {
+  padding: 5px 8px;
+  border-radius: var(--radius-sm);
+  background: var(--surface-inset);
+  border: 1px solid var(--border-subtle);
+  color: var(--ink-primary);
+  overflow-wrap: anywhere;
+}
+
+.legal-strip {
+  padding: var(--space-3) var(--space-4);
+  font-size: 13px;
+  color: var(--ink-secondary);
+}
+
+.legal-strip strong {
+  color: var(--ink-primary);
+}
+}

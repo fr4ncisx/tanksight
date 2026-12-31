@@ -1,0 +1,119 @@
+{
+  "ZONE-CENTRO": [
+    {
+      "text": "REP. DE CHILE",
+      "lat": -31.65636,
+      "lng": -60.76256
+    },
+    {
+      "text": "J. J. PASO",
+      "lat": -31.6625,
+      "lng": -60.7764
+    },
+    {
+      "text": "AV. 7 DE MARZO",
+      "lat": -31.6661,
+      "lng": -60.7689
+    },
+    {
+      "text": "RN 19",
+      "lat": -31.6711,
+      "lng": -60.7789
+    },
+    {
+      "text": "A. DEL VALLE",
+      "lat": -31.67569,
+      "lng": -60.77116
+    }
+  ],
+  "ZONE-LUJAN-OESTE": [
+    {
+      "text": "RN 19",
+      "lat": -31.66739,
+      "lng": -60.79592
+    },
+    {
+      "text": "AUTOPISTA AP 01",
+      "lat": -31.68034,
+      "lng": -60.80703
+    },
+    {
+      "text": "AV. LUJÁN",
+      "lat": -31.68053,
+      "lng": -60.77504
+    },
+    {
+      "text": "AV. RICHIERI",
+      "lat": -31.68131,
+      "lng": -60.80683
+    }
+  ],
+  "ZONE-GRAL-PAZ": [
+    {
+      "text": "A. DEL VALLE",
+      "lat": -31.67569,
+      "lng": -60.77116
+    },
+    {
+      "text": "AV. LUJÁN",
+      "lat": -31.68053,
+      "lng": -60.77504
+    },
+    {
+      "text": "ALBERDI",
+      "lat": -31.68048,
+      "lng": -60.77348
+    }
+  ],
+  "ZONE-ZAZPE": [
+    {
+      "text": "ALBERDI",
+      "lat": -31.68048,
+      "lng": -60.77348
+    },
+    {
+      "text": "MACIÁ",
+      "lat": -31.68973,
+      "lng": -60.76082
+    },
+    {
+      "text": "AV. RICHIERI",
+      "lat": -31.68626,
+      "lng": -60.77944
+    }
+  ],
+  "ZONE-ADELINA": [
+    {
+      "text": "ALBERDI",
+      "lat": -31.68274,
+      "lng": -60.75942
+    },
+    {
+      "text": "MACIÁ",
+      "lat": -31.69444,
+      "lng": -60.76202
+    },
+    {
+      "text": "T. LUBARY",
+      "lat": -31.69868,
+      "lng": -60.75662
+    }
+  ],
+  "ZONE-ADELINA-CO": [
+    {
+      "text": "AV. RICHIERI",
+      "lat": -31.68131,
+      "lng": -60.80683
+    },
+    {
+      "text": "V. SARSFIELD",
+      "lat": -31.69096,
+      "lng": -60.78051
+    },
+    {
+      "text": "T. LUBARY",
+      "lat": -31.69188,
+      "lng": -60.79521
+    }
+  ]
+}

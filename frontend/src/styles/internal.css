@@ -1,0 +1,73 @@
+@layer components {
+.citizen-dashboard-grid {
+  display: grid;
+  grid-template-columns: minmax(320px, 0.72fr) minmax(0, 1.28fr);
+  gap: var(--space-4);
+  align-items: start;
+}
+
+.sticky-form-card {
+  position: sticky;
+  top: 108px;
+}
+
+.address-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--ink-secondary);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.complaints-card-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.pending-account-banner {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--status-at-risk);
+  background: var(--status-at-risk-bg);
+  color: var(--ink-primary);
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.pending-account-banner svg {
+  color: var(--status-at-risk);
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.pending-account-banner div {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.crew-assignment-row {
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: var(--space-4);
+}
+
+.crew-assignment-body {
+  flex: 1 1 320px;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.crew-notes-field {
+  margin-top: var(--space-2);
+  max-width: 480px;
+}
+}

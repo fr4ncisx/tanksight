@@ -1,0 +1,71 @@
+{
+    "name": "Acueducto Desvío Arijón (traza referencial)",
+    "sourceNote": "Corredor referencial basado en información pública de Provincia de Santa Fe y Municipalidad de Santo Tomé (cruce bajo Autopista AP 01 hacia Cisterna Sur y Cisterna Norte). No representa planos ejecutivos de cañería enterrada.",
+    "segments": [
+        {
+            "id": "trunk-ap01-to-cisterna-sur",
+            "label": "Acueducto Desvío Arijón · Ingreso AP 01 → Cisterna Sur",
+            "coordinates": [
+                [
+                    -31.69935,
+                    -60.82817
+                ],
+                [
+                    -31.69335,
+                    -60.81917
+                ],
+                [
+                    -31.69135,
+                    -60.81617
+                ],
+                [
+                    -31.6908,
+                    -60.795
+                ],
+                [
+                    -31.6898,
+                    -60.7795
+                ],
+                [
+                    -31.6892,
+                    -60.7685
+                ],
+                [
+                    -31.68854,
+                    -60.76058
+                ]
+            ]
+        },
+        {
+            "id": "trunk-cisterna-sur-to-cisterna-norte",
+            "label": "Acueducto Desvío Arijón · Enlace Cisterna Sur → Cisterna Norte",
+            "coordinates": [
+                [
+                    -31.68854,
+                    -60.76058
+                ],
+                [
+                    -31.6835,
+                    -60.7642
+                ],
+                [
+                    -31.6782,
+                    -60.7695
+                ],
+                [
+                    -31.6722,
+                    -60.7748
+                ],
+                [
+                    -31.66512,
+                    -60.77612
+                ]
+            ]
+        }
+    ],
+    "crossing": {
+        "label": "Cruce bajo Autopista AP 01 (caño camisa >100 m)",
+        "lat": -31.69135,
+        "lng": -60.81617
+    }
+}
