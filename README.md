@@ -19,9 +19,35 @@ Independent demo platform designed to help cities keep residents informed about 
 
 ## Preview
 
-![TankSight Asymmetric Bento Overview](assets/bento.png)
+### Public Portal & Map (`/`)
 
-> **Note:** Light-mode overview of the public portal, maps, flow charts, registration, staff consoles, and legal pages. The app interface is in Spanish (`es-AR`).
+![TankSight Public Portal and Map](assets/preview/public-portal.webp)
+
+### Flow Charts (`/flows`)
+
+![TankSight Network Flow Charts](assets/preview/flows.webp)
+
+### Cuts & Active Alerts (`/cuts`)
+
+![TankSight Cuts and Active Alerts](assets/preview/cuts.webp)
+
+### Two-Stage Account Signup (`/accounts`)
+
+![TankSight Two-Stage Account Signup](assets/preview/accounts.webp)
+
+### Operations Console (`/operator`)
+
+![TankSight Operations Console](assets/preview/operator.webp)
+
+### Resident Portal (`/citizen`)
+
+![TankSight Resident Portal](assets/preview/citizen.webp)
+
+### Mobile Layout (`390 px`)
+
+![TankSight Mobile Public and Resident Views](assets/preview/mobile-pair.webp)
+
+> **Note:** Light-mode screenshots at full width so text stays readable directly in the README. The app interface is in Spanish (`es-AR`). Additional views cover sign-in (`/access`), field crew work orders (`/crew`), admin tools (`/admin`), and legal/transparency pages (`/privacy`, `/terms`, `/transparency`).
 
 ---
 
