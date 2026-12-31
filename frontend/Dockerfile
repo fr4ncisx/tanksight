@@ -9,7 +9,7 @@ ARG VITE_SITE_URL=https://tanksight.localhost
 ENV VITE_SITE_URL=$VITE_SITE_URL
 RUN bun run build
 
-FROM nginx:1.30.9-alpine@sha256:83cc137be6094da4a311e2882a048eb15d463ff06250f4c05dd611d27468bdce
+FROM nginx:1.31.0-alpine@sha256:2f07d83bf561b506400dc183b1b2003803e39efbd22451f848adaba14d28c7c7
 RUN rm -f /etc/nginx/conf.d/default.conf \
     && sed -i -E \
         -e '/^[[:space:]]*user[[:space:]]+/d' \
