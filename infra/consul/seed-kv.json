@@ -1,0 +1,10 @@
+{
+  "tanksight": {
+    "sse": {
+      "heartbeatIntervalMs": 15000
+    },
+    "simulator": {
+      "tickMs": 5000
+    }
+  }
+}

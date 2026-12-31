@@ -1,0 +1,99 @@
+tls:
+  options:
+    default:
+      minVersion: VersionTLS12
+
+http:
+  middlewares:
+    compress-response:
+      compress:
+        minResponseBodyBytes: 512
+    frontend-security-headers:
+      headers:
+        stsSeconds: 31536000
+        stsIncludeSubdomains: true
+        forceSTSHeader: true
+        contentTypeNosniff: true
+        frameDeny: true
+        referrerPolicy: "strict-origin-when-cross-origin"
+        customResponseHeaders:
+          Permissions-Policy: "geolocation=(), microphone=(), camera=(), payment=()"
+          Content-Security-Policy: "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://*.tile.openstreetmap.org; font-src 'self' data:; connect-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'"
+    api-security-headers:
+      headers:
+        stsSeconds: 31536000
+        stsIncludeSubdomains: true
+        forceSTSHeader: true
+        contentTypeNosniff: true
+        frameDeny: true
+        referrerPolicy: "strict-origin-when-cross-origin"
+        customResponseHeaders:
+          Permissions-Policy: "geolocation=(), microphone=(), camera=(), payment=()"
+          Content-Security-Policy: "default-src 'none'; frame-ancestors 'none'; base-uri 'none'"
+
+  serversTransports:
+    sse-transport:
+      forwardingTimeouts:
+        dialTimeout: 5s
+        responseHeaderTimeout: 30s
+        idleConnTimeout: 180s
+
+  routers:
+    sse-router:
+      entryPoints:
+        - websecure
+      rule: 'Host(`{{ env "APP_DOMAIN" }}`) && (Path(`/api/v1/public/stream`) || Path(`/api/v1/operator/stream`))'
+      priority: 120
+      middlewares:
+        - api-security-headers
+      service: api-gateway-service
+      tls:
+        certResolver: letsencrypt
+
+    api-router:
+      entryPoints:
+        - websecure
+      rule: 'Host(`{{ env "APP_DOMAIN" }}`) && PathPrefix(`/api`)'
+      priority: 100
+      middlewares:
+        - compress-response
+        - api-security-headers
+      service: api-gateway-service
+      tls:
+        certResolver: letsencrypt
+
+    frontend-router:
+      entryPoints:
+        - websecure
+      rule: 'Host(`{{ env "APP_DOMAIN" }}`) && PathPrefix(`/`)'
+      priority: 10
+      middlewares:
+        - compress-response
+        - frontend-security-headers
+      service: frontend-service
+      tls:
+        certResolver: letsencrypt
+
+  services:
+    api-gateway-service:
+      loadBalancer:
+        passHostHeader: true
+        serversTransport: sse-transport
+        responseForwarding:
+          flushInterval: 100ms
+        healthCheck:
+          path: /actuator/health/readiness
+          interval: 10s
+          timeout: 3s
+        servers:
+          - url: "http://api-gateway:8080"
+
+    frontend-service:
+      loadBalancer:
+        passHostHeader: true
+        healthCheck:
+          path: /healthz
+          interval: 10s
+          timeout: 3s
+        servers:
+          - url: "http://frontend:8080"
