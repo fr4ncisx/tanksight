@@ -1,0 +1,798 @@
+name: tanksight
+
+x-default-cpu-limit: &default-cpu-limit "${DEFAULT_CPU_LIMIT:-6.0}"
+
+x-default-logging: &default-logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "3"
+
+services:
+  traefik:
+    image: traefik:v3.8.3@sha256:1b619d8d1a5b81c0669c88bb131d09e8fbf578f5105e6d4bc516121ef7db0a09
+    ports:
+      - "127.0.0.1:80:80"
+      - "127.0.0.1:443:443"
+    volumes:
+      - ./infra/traefik/traefik.yml:/etc/traefik/traefik.yml:ro
+      - ./infra/traefik/dynamic-tls.yml:/etc/traefik/dynamic-tls.yml:ro
+      - ./infra/certs/tanksight.crt:/etc/traefik/certs/tanksight.crt:ro
+      - ./infra/certs/tanksight.key:/etc/traefik/certs/tanksight.key:ro
+    depends_on:
+      frontend:
+        condition: service_healthy
+      api-gateway:
+        condition: service_healthy
+    networks:
+      - edge_net
+    healthcheck:
+      test: ["CMD", "traefik", "healthcheck", "--ping"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+      start_period: 10s
+    user: "65534:65534"
+    read_only: true
+    cap_drop:
+      - ALL
+    sysctls:
+      - net.ipv4.ip_unprivileged_port_start=80
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,size=16m
+    security_opt:
+      - no-new-privileges:true
+    restart: unless-stopped
+    deploy:
+      resources:
+        limits:
+          cpus: *default-cpu-limit
+          memory: ${TRAEFIK_MEM_LIMIT:-128M}
+          pids: 256
+    logging: *default-logging
+
+  consul:
+    image: hashicorp/consul:2.1.1@sha256:a88c5e1c766c8060c70310127b045ab9073b97e7bbeb81da63906c8e23738e04
+    command: ["agent", "-server", "-bootstrap-expect=1", "-client=0.0.0.0", "-data-dir=/consul/data"]
+    environment:
+      CONSUL_DISABLE_PERM_MGMT: "1"
+    volumes:
+      - consul_data:/consul/data
+    networks:
+      - app_net
+    healthcheck:
+      test: ["CMD", "consul", "info"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+      start_period: 15s
+    user: "100:1000"
+    read_only: true
+    cap_drop:
+      - ALL
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,size=16m
+    security_opt:
+      - no-new-privileges:true
+    restart: unless-stopped
+    deploy:
+      resources:
+        limits:
+          cpus: *default-cpu-limit
+          memory: ${CONSUL_MEM_LIMIT:-128M}
+          pids: 256
+    logging: *default-logging
+
+  redis:
+    image: redis:8.12.2-alpine@sha256:7c001f908c1ff6b7cb87fabf75dce17abea4de0f4a4a1e26d94a43a7c2a4ddb2
+    command: ["redis-server", "--appendonly", "yes", "--requirepass", "${REDIS_PASSWORD:?REDIS_PASSWORD is required}"]
+    volumes:
+      - redis_data:/data
+    networks:
+      - data_net
+    healthcheck:
+      test: ["CMD-SHELL", "REDISCLI_AUTH=$$REDIS_PASSWORD redis-cli ping | grep -q PONG"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+      start_period: 10s
+    environment:
+      REDIS_PASSWORD: ${REDIS_PASSWORD:?REDIS_PASSWORD is required}
+    user: "999:1000"
+    read_only: true
+    cap_drop:
+      - ALL
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,size=16m
+    security_opt:
+      - no-new-privileges:true
+    restart: unless-stopped
+    deploy:
+      resources:
+        limits:
+          cpus: *default-cpu-limit
+          memory: ${REDIS_MEM_LIMIT:-128M}
+          pids: 256
+    logging: *default-logging
+
+  postgres:
+    image: timescale/timescaledb-ha:pg18.7-ts2.32.3-all@sha256:956e0231682740c8c51e2f701f165c6a06227327e729eb2ce04ab1192d86b97b
+    command: ["postgres", "-c", "max_connections=200"]
+    environment:
+      POSTGRES_USER: ${POSTGRES_SUPERUSER:?POSTGRES_SUPERUSER is required}
+      POSTGRES_PASSWORD: ${POSTGRES_SUPERUSER_PASSWORD:?POSTGRES_SUPERUSER_PASSWORD is required}
+      POSTGRES_DB: postgres
+      IDENTITY_DB_USER: ${IDENTITY_DB_USER:?IDENTITY_DB_USER is required}
+      IDENTITY_DB_PASSWORD: ${IDENTITY_DB_PASSWORD:?IDENTITY_DB_PASSWORD is required}
+      NETWORK_DB_USER: ${NETWORK_DB_USER:?NETWORK_DB_USER is required}
+      NETWORK_DB_PASSWORD: ${NETWORK_DB_PASSWORD:?NETWORK_DB_PASSWORD is required}
+      TELEMETRY_DB_USER: ${TELEMETRY_DB_USER:?TELEMETRY_DB_USER is required}
+      TELEMETRY_DB_PASSWORD: ${TELEMETRY_DB_PASSWORD:?TELEMETRY_DB_PASSWORD is required}
+      ALERTING_DB_USER: ${ALERTING_DB_USER:?ALERTING_DB_USER is required}
+      ALERTING_DB_PASSWORD: ${ALERTING_DB_PASSWORD:?ALERTING_DB_PASSWORD is required}
+      COMPLAINTS_DB_USER: ${COMPLAINTS_DB_USER:?COMPLAINTS_DB_USER is required}
+      COMPLAINTS_DB_PASSWORD: ${COMPLAINTS_DB_PASSWORD:?COMPLAINTS_DB_PASSWORD is required}
+    volumes:
+      - postgres_data:/home/postgres/pgdata/data
+      - ./infra/postgres/init-databases.sh:/docker-entrypoint-initdb.d/01-init-databases.sh:ro
+    networks:
+      - data_net
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d postgres"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+    security_opt:
+      - no-new-privileges:true
+    restart: unless-stopped
+    deploy:
+      resources:
+        limits:
+          cpus: *default-cpu-limit
+          memory: ${POSTGRES_MEM_LIMIT:-768M}
+          pids: 256
+    logging: *default-logging
+
+  kafka:
+    image: apache/kafka:4.4.0@sha256:833b867a9585a141da455dc2b57431c65cbccb27f11c91f694444cca9f777e0f
+    environment:
+      KAFKA_NODE_ID: 1
+      KAFKA_PROCESS_ROLES: broker,controller
+      KAFKA_LISTENERS: PLAINTEXT://:9092,CONTROLLER://:9093
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://kafka:9092
+      KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: CONTROLLER:PLAINTEXT,PLAINTEXT:PLAINTEXT
+      KAFKA_CONTROLLER_QUORUM_VOTERS: 1@kafka:9093
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
+      KAFKA_GROUP_INITIAL_REBALANCE_DELAY_MS: 0
+      KAFKA_AUTO_CREATE_TOPICS_ENABLE: "false"
+      CLUSTER_ID: ${KAFKA_CLUSTER_ID:?KAFKA_CLUSTER_ID is required}
+    volumes:
+      - kafka_data:/var/lib/kafka/data
+    networks:
+      - app_net
+    healthcheck:
+      test: ["CMD-SHELL", "/opt/kafka/bin/kafka-broker-api-versions.sh --bootstrap-server localhost:9092 >/dev/null 2>&1"]
+      interval: 15s
+      timeout: 10s
+      retries: 10
+      start_period: 30s
+    security_opt:
+      - no-new-privileges:true
+    restart: unless-stopped
+    deploy:
+      resources:
+        limits:
+          cpus: *default-cpu-limit
+          memory: ${KAFKA_MEM_LIMIT:-896M}
+          pids: 256
+    logging: *default-logging
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+      args:
+        VITE_SITE_URL: ${VITE_SITE_URL:-https://tanksight.localhost}
+    networks:
+      - edge_net
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:8080/healthz | grep -q ok"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+      start_period: 10s
+    read_only: true
+    cap_drop:
+      - ALL
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,size=16m
+    security_opt:
+      - no-new-privileges:true
+    restart: unless-stopped
+    deploy:
+      resources:
+        limits:
+          cpus: *default-cpu-limit
+          memory: ${FRONTEND_MEM_LIMIT:-64M}
+          pids: 128
+    logging: *default-logging
+
+  api-gateway:
+    build:
+      context: ./services/api-gateway
+      dockerfile: Dockerfile
+      target: ${BUILD_TARGET:-jvm}
+    environment:
+      SPRING_PROFILES_ACTIVE: ${APP_ENV:?APP_ENV is required}
+      CONSUL_HOST: ${CONSUL_HOST:?CONSUL_HOST is required}
+      CONSUL_PORT: ${CONSUL_PORT:?CONSUL_PORT is required}
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+      REDIS_PASSWORD: ${REDIS_PASSWORD:?REDIS_PASSWORD is required}
+      CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS:?CORS_ALLOWED_ORIGINS is required}
+      COOKIE_ACCESS_NAME: ${COOKIE_ACCESS_NAME:?COOKIE_ACCESS_NAME is required}
+      COOKIE_CSRF_NAME: ${COOKIE_CSRF_NAME:?COOKIE_CSRF_NAME is required}
+      JWT_PUBLIC_KEY_PATH: ${JWT_PUBLIC_KEY_PATH:?JWT_PUBLIC_KEY_PATH is required}
+      JWT_ISSUER: ${JWT_ISSUER:?JWT_ISSUER is required}
+      JWT_AUDIENCE: ${JWT_AUDIENCE:?JWT_AUDIENCE is required}
+      AUTH_RATE_LIMIT_MAX_REQUESTS: ${AUTH_RATE_LIMIT_MAX_REQUESTS:?AUTH_RATE_LIMIT_MAX_REQUESTS is required}
+      AUTH_RATE_LIMIT_WINDOW_SECONDS: ${AUTH_RATE_LIMIT_WINDOW_SECONDS:?AUTH_RATE_LIMIT_WINDOW_SECONDS is required}
+      AUTH_SESSION_RATE_LIMIT_MAX_REQUESTS: ${AUTH_SESSION_RATE_LIMIT_MAX_REQUESTS:-120}
+      AUTH_SESSION_RATE_LIMIT_WINDOW_SECONDS: ${AUTH_SESSION_RATE_LIMIT_WINDOW_SECONDS:-60}
+      PUBLIC_RATE_LIMIT_MAX_REQUESTS: ${PUBLIC_RATE_LIMIT_MAX_REQUESTS:?PUBLIC_RATE_LIMIT_MAX_REQUESTS is required}
+      PUBLIC_RATE_LIMIT_WINDOW_SECONDS: ${PUBLIC_RATE_LIMIT_WINDOW_SECONDS:?PUBLIC_RATE_LIMIT_WINDOW_SECONDS is required}
+      CITIZEN_WRITE_RATE_LIMIT_MAX_REQUESTS: ${CITIZEN_WRITE_RATE_LIMIT_MAX_REQUESTS:?CITIZEN_WRITE_RATE_LIMIT_MAX_REQUESTS is required}
+      CITIZEN_WRITE_RATE_LIMIT_WINDOW_SECONDS: ${CITIZEN_WRITE_RATE_LIMIT_WINDOW_SECONDS:?CITIZEN_WRITE_RATE_LIMIT_WINDOW_SECONDS is required}
+      CITIZEN_READ_RATE_LIMIT_MAX_REQUESTS: ${CITIZEN_READ_RATE_LIMIT_MAX_REQUESTS:-180}
+      CITIZEN_READ_RATE_LIMIT_WINDOW_SECONDS: ${CITIZEN_READ_RATE_LIMIT_WINDOW_SECONDS:-60}
+      OPERATOR_RATE_LIMIT_MAX_REQUESTS: ${OPERATOR_RATE_LIMIT_MAX_REQUESTS:-300}
+      OPERATOR_RATE_LIMIT_WINDOW_SECONDS: ${OPERATOR_RATE_LIMIT_WINDOW_SECONDS:-60}
+      CREW_RATE_LIMIT_MAX_REQUESTS: ${CREW_RATE_LIMIT_MAX_REQUESTS:-180}
+      CREW_RATE_LIMIT_WINDOW_SECONDS: ${CREW_RATE_LIMIT_WINDOW_SECONDS:-60}
+      ADMIN_RATE_LIMIT_MAX_REQUESTS: ${ADMIN_RATE_LIMIT_MAX_REQUESTS:-180}
+      ADMIN_RATE_LIMIT_WINDOW_SECONDS: ${ADMIN_RATE_LIMIT_WINDOW_SECONDS:-60}
+      CIRCUIT_BREAKER_FAILURE_THRESHOLD: ${CIRCUIT_BREAKER_FAILURE_THRESHOLD:-5}
+      CIRCUIT_BREAKER_OPEN_DURATION_SECONDS: ${CIRCUIT_BREAKER_OPEN_DURATION_SECONDS:-30}
+      CIRCUIT_BREAKER_HALF_OPEN_SUCCESS_THRESHOLD: ${CIRCUIT_BREAKER_HALF_OPEN_SUCCESS_THRESHOLD:-2}
+      TRUSTED_PROXY_CIDRS: ${TRUSTED_PROXY_CIDRS:?TRUSTED_PROXY_CIDRS is required}
+      SPRING_CLOUD_INETUTILS_PREFERRED_NETWORKS_0: ${APP_NET_PREFERRED_NETWORK:?APP_NET_PREFERRED_NETWORK is required}
+      GATEWAY_IDENTITY_ROUTE_URI: ${GATEWAY_IDENTITY_ROUTE_URI:?GATEWAY_IDENTITY_ROUTE_URI is required}
+      GATEWAY_NETWORK_ROUTE_URI: ${GATEWAY_NETWORK_ROUTE_URI:?GATEWAY_NETWORK_ROUTE_URI is required}
+      GATEWAY_TELEMETRY_ROUTE_URI: ${GATEWAY_TELEMETRY_ROUTE_URI:?GATEWAY_TELEMETRY_ROUTE_URI is required}
+      GATEWAY_SIMULATOR_ROUTE_URI: ${GATEWAY_SIMULATOR_ROUTE_URI:?GATEWAY_SIMULATOR_ROUTE_URI is required}
+      GATEWAY_ALERTING_ROUTE_URI: ${GATEWAY_ALERTING_ROUTE_URI:?GATEWAY_ALERTING_ROUTE_URI is required}
+      GATEWAY_REALTIME_ROUTE_URI: ${GATEWAY_REALTIME_ROUTE_URI:?GATEWAY_REALTIME_ROUTE_URI is required}
+      GATEWAY_COMPLAINTS_ROUTE_URI: ${GATEWAY_COMPLAINTS_ROUTE_URI:?GATEWAY_COMPLAINTS_ROUTE_URI is required}
+    volumes:
+      - ./infra/certs/jwt-public.pem:/etc/tanksight/certs/jwt-public.pem:ro
+    depends_on:
+      consul:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    networks:
+      - edge_net
+      - app_net
+      - data_net
+    healthcheck:
+      test: ["CMD", "/app/application", "--healthcheck"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+    read_only: true
+    cap_drop:
+      - ALL
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,size=64m
+    security_opt:
+      - no-new-privileges:true
+    restart: unless-stopped
+    deploy:
+      resources:
+        limits:
+          cpus: *default-cpu-limit
+          memory: ${GATEWAY_MEM_LIMIT:-384M}
+          pids: 256
+    logging: *default-logging
+
+  identity-service:
+    build:
+      context: ./services/identity-service
+      dockerfile: Dockerfile
+      target: ${BUILD_TARGET:-jvm}
+    environment:
+      SPRING_PROFILES_ACTIVE: ${APP_ENV:?APP_ENV is required}
+      CONSUL_HOST: ${CONSUL_HOST:?CONSUL_HOST is required}
+      CONSUL_PORT: ${CONSUL_PORT:?CONSUL_PORT is required}
+      DB_URL: jdbc:postgresql://postgres:5432/identity_db
+      SPRING_DATASOURCE_HIKARI_MAXIMUM_POOL_SIZE: 5
+      DB_USER: ${IDENTITY_DB_USER:?IDENTITY_DB_USER is required}
+      DB_PASSWORD: ${IDENTITY_DB_PASSWORD:?IDENTITY_DB_PASSWORD is required}
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+      REDIS_PASSWORD: ${REDIS_PASSWORD:?REDIS_PASSWORD is required}
+      COOKIE_SECURE: ${COOKIE_SECURE:?COOKIE_SECURE is required}
+      COOKIE_SAME_SITE: ${COOKIE_SAME_SITE:?COOKIE_SAME_SITE is required}
+      COOKIE_ACCESS_NAME: ${COOKIE_ACCESS_NAME:?COOKIE_ACCESS_NAME is required}
+      COOKIE_REFRESH_NAME: ${COOKIE_REFRESH_NAME:?COOKIE_REFRESH_NAME is required}
+      COOKIE_CSRF_NAME: ${COOKIE_CSRF_NAME:?COOKIE_CSRF_NAME is required}
+      JWT_ISSUER: ${JWT_ISSUER:?JWT_ISSUER is required}
+      JWT_AUDIENCE: ${JWT_AUDIENCE:?JWT_AUDIENCE is required}
+      JWT_ACCESS_TTL_SECONDS: ${JWT_ACCESS_TTL_SECONDS:?JWT_ACCESS_TTL_SECONDS is required}
+      JWT_REFRESH_TTL_SECONDS: ${JWT_REFRESH_TTL_SECONDS:?JWT_REFRESH_TTL_SECONDS is required}
+      JWT_KEY_ID: ${JWT_KEY_ID:?JWT_KEY_ID is required}
+      JWT_PRIVATE_KEY_PATH: ${JWT_PRIVATE_KEY_PATH:?JWT_PRIVATE_KEY_PATH is required}
+      JWT_PUBLIC_KEY_PATH: ${JWT_PUBLIC_KEY_PATH:?JWT_PUBLIC_KEY_PATH is required}
+      VERIFICATION_TOKEN_TTL_SECONDS: ${VERIFICATION_TOKEN_TTL_SECONDS:?VERIFICATION_TOKEN_TTL_SECONDS is required}
+      MAX_PAGE_SIZE: ${MAX_PAGE_SIZE:?MAX_PAGE_SIZE is required}
+      IDENTITY_SEED_PATH: ${IDENTITY_SEED_PATH:?IDENTITY_SEED_PATH is required}
+      IDENTITY_MOCK_ADAPTERS_ENABLED: ${IDENTITY_MOCK_ADAPTERS_ENABLED:?IDENTITY_MOCK_ADAPTERS_ENABLED is required}
+      IDENTITY_DEMO_SEED_ENABLED: ${IDENTITY_DEMO_SEED_ENABLED:?IDENTITY_DEMO_SEED_ENABLED is required}
+      ARGON2_SALT_LENGTH: ${ARGON2_SALT_LENGTH:?ARGON2_SALT_LENGTH is required}
+      ARGON2_HASH_LENGTH: ${ARGON2_HASH_LENGTH:?ARGON2_HASH_LENGTH is required}
+      ARGON2_PARALLELISM: ${ARGON2_PARALLELISM:?ARGON2_PARALLELISM is required}
+      ARGON2_MEMORY_KB: ${ARGON2_MEMORY_KB:?ARGON2_MEMORY_KB is required}
+      ARGON2_ITERATIONS: ${ARGON2_ITERATIONS:?ARGON2_ITERATIONS is required}
+      LOGIN_LOCKOUT_MAX_ATTEMPTS: ${LOGIN_LOCKOUT_MAX_ATTEMPTS:-10}
+      LOGIN_LOCKOUT_WINDOW_SECONDS: ${LOGIN_LOCKOUT_WINDOW_SECONDS:-300}
+      DEMO_ADMIN_PASSWORD: ${DEMO_ADMIN_PASSWORD:?DEMO_ADMIN_PASSWORD is required}
+      DEMO_OPERATOR_PASSWORD: ${DEMO_OPERATOR_PASSWORD:?DEMO_OPERATOR_PASSWORD is required}
+      DEMO_CREW_PASSWORD: ${DEMO_CREW_PASSWORD:?DEMO_CREW_PASSWORD is required}
+      DEMO_CITIZEN_PASSWORD: ${DEMO_CITIZEN_PASSWORD:?DEMO_CITIZEN_PASSWORD is required}
+      INTERNAL_SERVICE_TOKEN: ${INTERNAL_SERVICE_TOKEN:?INTERNAL_SERVICE_TOKEN is required}
+      SPRING_CLOUD_INETUTILS_PREFERRED_NETWORKS_0: ${APP_NET_PREFERRED_NETWORK:?APP_NET_PREFERRED_NETWORK is required}
+    volumes:
+      - ./infra/certs/jwt-private.pem:/etc/tanksight/certs/jwt-private.pem:ro
+      - ./infra/certs/jwt-public.pem:/etc/tanksight/certs/jwt-public.pem:ro
+      - ./seeds/identity-mock.seed.json:/etc/tanksight/seeds/identity-mock.seed.json:ro
+    depends_on:
+      consul:
+        condition: service_healthy
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    networks:
+      - app_net
+      - data_net
+    healthcheck:
+      test: ["CMD", "/app/application", "--healthcheck"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+    read_only: true
+    cap_drop:
+      - ALL
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,size=64m
+    security_opt:
+      - no-new-privileges:true
+    restart: unless-stopped
+    deploy:
+      resources:
+        limits:
+          cpus: *default-cpu-limit
+          memory: ${IDENTITY_MEM_LIMIT:-768M}
+          pids: 256
+    logging: *default-logging
+
+  network-service:
+    build:
+      context: ./services/network-service
+      dockerfile: Dockerfile
+      target: ${BUILD_TARGET:-jvm}
+    environment:
+      SPRING_PROFILES_ACTIVE: ${APP_ENV:?APP_ENV is required}
+      CONSUL_HOST: ${CONSUL_HOST:?CONSUL_HOST is required}
+      CONSUL_PORT: ${CONSUL_PORT:?CONSUL_PORT is required}
+      DB_URL: jdbc:postgresql://postgres:5432/network_db
+      SPRING_DATASOURCE_HIKARI_MAXIMUM_POOL_SIZE: 5
+      DB_USER: ${NETWORK_DB_USER:?NETWORK_DB_USER is required}
+      DB_PASSWORD: ${NETWORK_DB_PASSWORD:?NETWORK_DB_PASSWORD is required}
+      KAFKA_BOOTSTRAP_SERVERS: ${KAFKA_BOOTSTRAP_SERVERS:?KAFKA_BOOTSTRAP_SERVERS is required}
+      COOKIE_ACCESS_NAME: ${COOKIE_ACCESS_NAME:?COOKIE_ACCESS_NAME is required}
+      COOKIE_CSRF_NAME: ${COOKIE_CSRF_NAME:?COOKIE_CSRF_NAME is required}
+      JWT_ISSUER: ${JWT_ISSUER:?JWT_ISSUER is required}
+      JWT_AUDIENCE: ${JWT_AUDIENCE:?JWT_AUDIENCE is required}
+      JWT_PUBLIC_KEY_PATH: ${JWT_PUBLIC_KEY_PATH:?JWT_PUBLIC_KEY_PATH is required}
+      MAX_PAGE_SIZE: ${MAX_PAGE_SIZE:?MAX_PAGE_SIZE is required}
+      NETWORK_CHANGED_TOPIC: ${NETWORK_CHANGED_TOPIC:?NETWORK_CHANGED_TOPIC is required}
+      NETWORK_SEED_ENABLED: ${NETWORK_SEED_ENABLED:?NETWORK_SEED_ENABLED is required}
+      NETWORK_SEED_PATH: ${NETWORK_SEED_PATH:?NETWORK_SEED_PATH is required}
+      NETWORK_OUTBOX_POLL_MS: ${NETWORK_OUTBOX_POLL_MS:?NETWORK_OUTBOX_POLL_MS is required}
+      NETWORK_OUTBOX_BATCH_SIZE: ${NETWORK_OUTBOX_BATCH_SIZE:?NETWORK_OUTBOX_BATCH_SIZE is required}
+      OUTBOX_RETENTION_DAYS: ${OUTBOX_RETENTION_DAYS:-7}
+      INTERNAL_SERVICE_TOKEN: ${INTERNAL_SERVICE_TOKEN:?INTERNAL_SERVICE_TOKEN is required}
+      SPRING_CLOUD_INETUTILS_PREFERRED_NETWORKS_0: ${APP_NET_PREFERRED_NETWORK:?APP_NET_PREFERRED_NETWORK is required}
+    volumes:
+      - ./infra/certs/jwt-public.pem:/etc/tanksight/certs/jwt-public.pem:ro
+      - ./seeds/santo-tome-network.seed.json:/etc/tanksight/seeds/santo-tome-network.seed.json:ro
+    depends_on:
+      consul:
+        condition: service_healthy
+      postgres:
+        condition: service_healthy
+      kafka:
+        condition: service_healthy
+    networks:
+      - app_net
+      - data_net
+    healthcheck:
+      test: ["CMD", "/app/application", "--healthcheck"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+    read_only: true
+    cap_drop:
+      - ALL
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,size=64m
+    security_opt:
+      - no-new-privileges:true
+    restart: unless-stopped
+    deploy:
+      resources:
+        limits:
+          cpus: *default-cpu-limit
+          memory: ${NETWORK_MEM_LIMIT:-384M}
+          pids: 256
+    logging: *default-logging
+
+  telemetry-service:
+    build:
+      context: ./services/telemetry-service
+      dockerfile: Dockerfile
+      target: ${BUILD_TARGET:-jvm}
+    environment:
+      SPRING_PROFILES_ACTIVE: ${APP_ENV:?APP_ENV is required}
+      CONSUL_HOST: ${CONSUL_HOST:?CONSUL_HOST is required}
+      CONSUL_PORT: ${CONSUL_PORT:?CONSUL_PORT is required}
+      DB_URL: jdbc:postgresql://postgres:5432/telemetry_db
+      SPRING_DATASOURCE_HIKARI_MAXIMUM_POOL_SIZE: 5
+      DB_USER: ${TELEMETRY_DB_USER:?TELEMETRY_DB_USER is required}
+      DB_PASSWORD: ${TELEMETRY_DB_PASSWORD:?TELEMETRY_DB_PASSWORD is required}
+      KAFKA_BOOTSTRAP_SERVERS: ${KAFKA_BOOTSTRAP_SERVERS:?KAFKA_BOOTSTRAP_SERVERS is required}
+      COOKIE_ACCESS_NAME: ${COOKIE_ACCESS_NAME:?COOKIE_ACCESS_NAME is required}
+      JWT_ISSUER: ${JWT_ISSUER:?JWT_ISSUER is required}
+      JWT_AUDIENCE: ${JWT_AUDIENCE:?JWT_AUDIENCE is required}
+      JWT_PUBLIC_KEY_PATH: ${JWT_PUBLIC_KEY_PATH:?JWT_PUBLIC_KEY_PATH is required}
+      MAX_PAGE_SIZE: ${MAX_PAGE_SIZE:?MAX_PAGE_SIZE is required}
+      NETWORK_SERVICE_INTERNAL_URL: ${NETWORK_SERVICE_INTERNAL_URL:?NETWORK_SERVICE_INTERNAL_URL is required}
+      NETWORK_CHANGED_TOPIC: ${NETWORK_CHANGED_TOPIC:?NETWORK_CHANGED_TOPIC is required}
+      TELEMETRY_SAMPLED_TOPIC: ${TELEMETRY_SAMPLED_TOPIC:?TELEMETRY_SAMPLED_TOPIC is required}
+      TELEMETRY_OUTBOX_POLL_MS: ${TELEMETRY_OUTBOX_POLL_MS:?TELEMETRY_OUTBOX_POLL_MS is required}
+      TELEMETRY_OUTBOX_BATCH_SIZE: ${TELEMETRY_OUTBOX_BATCH_SIZE:?TELEMETRY_OUTBOX_BATCH_SIZE is required}
+      OUTBOX_RETENTION_DAYS: ${OUTBOX_RETENTION_DAYS:-7}
+      TELEMETRY_CLIENT_TIMEOUT_MS: ${TELEMETRY_CLIENT_TIMEOUT_MS:?TELEMETRY_CLIENT_TIMEOUT_MS is required}
+      INTERNAL_SERVICE_TOKEN: ${INTERNAL_SERVICE_TOKEN:?INTERNAL_SERVICE_TOKEN is required}
+      SPRING_CLOUD_INETUTILS_PREFERRED_NETWORKS_0: ${APP_NET_PREFERRED_NETWORK:?APP_NET_PREFERRED_NETWORK is required}
+    volumes:
+      - ./infra/certs/jwt-public.pem:/etc/tanksight/certs/jwt-public.pem:ro
+    depends_on:
+      consul:
+        condition: service_healthy
+      postgres:
+        condition: service_healthy
+      kafka:
+        condition: service_healthy
+      network-service:
+        condition: service_healthy
+    networks:
+      - app_net
+      - data_net
+    healthcheck:
+      test: ["CMD", "/app/application", "--healthcheck"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+    read_only: true
+    cap_drop:
+      - ALL
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,size=64m
+    security_opt:
+      - no-new-privileges:true
+    restart: unless-stopped
+    deploy:
+      resources:
+        limits:
+          cpus: *default-cpu-limit
+          memory: ${TELEMETRY_MEM_LIMIT:-384M}
+          pids: 256
+    logging: *default-logging
+
+  simulator-service:
+    build:
+      context: ./services/simulator-service
+      dockerfile: Dockerfile
+      target: ${BUILD_TARGET:-jvm}
+    environment:
+      SPRING_PROFILES_ACTIVE: ${APP_ENV:?APP_ENV is required}
+      CONSUL_HOST: ${CONSUL_HOST:?CONSUL_HOST is required}
+      CONSUL_PORT: ${CONSUL_PORT:?CONSUL_PORT is required}
+      COOKIE_ACCESS_NAME: ${COOKIE_ACCESS_NAME:?COOKIE_ACCESS_NAME is required}
+      COOKIE_CSRF_NAME: ${COOKIE_CSRF_NAME:?COOKIE_CSRF_NAME is required}
+      JWT_ISSUER: ${JWT_ISSUER:?JWT_ISSUER is required}
+      JWT_AUDIENCE: ${JWT_AUDIENCE:?JWT_AUDIENCE is required}
+      JWT_PUBLIC_KEY_PATH: ${JWT_PUBLIC_KEY_PATH:?JWT_PUBLIC_KEY_PATH is required}
+      NETWORK_SERVICE_INTERNAL_URL: ${NETWORK_SERVICE_INTERNAL_URL:?NETWORK_SERVICE_INTERNAL_URL is required}
+      TELEMETRY_SERVICE_INTERNAL_URL: ${TELEMETRY_SERVICE_INTERNAL_URL:?TELEMETRY_SERVICE_INTERNAL_URL is required}
+      SIMULATOR_TICK_MS: ${SIMULATOR_TICK_MS:?SIMULATOR_TICK_MS is required}
+      SIMULATOR_SCHEDULER_ENABLED: ${SIMULATOR_SCHEDULER_ENABLED:?SIMULATOR_SCHEDULER_ENABLED is required}
+      SIMULATOR_CLIENT_TIMEOUT_MS: ${SIMULATOR_CLIENT_TIMEOUT_MS:?SIMULATOR_CLIENT_TIMEOUT_MS is required}
+      INTERNAL_SERVICE_TOKEN: ${INTERNAL_SERVICE_TOKEN:?INTERNAL_SERVICE_TOKEN is required}
+      SPRING_CLOUD_INETUTILS_PREFERRED_NETWORKS_0: ${APP_NET_PREFERRED_NETWORK:?APP_NET_PREFERRED_NETWORK is required}
+    volumes:
+      - ./infra/certs/jwt-public.pem:/etc/tanksight/certs/jwt-public.pem:ro
+    depends_on:
+      consul:
+        condition: service_healthy
+      network-service:
+        condition: service_healthy
+      telemetry-service:
+        condition: service_healthy
+    networks:
+      - app_net
+    healthcheck:
+      test: ["CMD", "/app/application", "--healthcheck"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+    read_only: true
+    cap_drop:
+      - ALL
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,size=64m
+    security_opt:
+      - no-new-privileges:true
+    restart: unless-stopped
+    deploy:
+      resources:
+        limits:
+          cpus: *default-cpu-limit
+          memory: ${SIMULATOR_MEM_LIMIT:-384M}
+          pids: 256
+    logging: *default-logging
+
+  alerting-service:
+    build:
+      context: ./services/alerting-service
+      dockerfile: Dockerfile
+      target: ${BUILD_TARGET:-jvm}
+    environment:
+      SPRING_PROFILES_ACTIVE: ${APP_ENV:?APP_ENV is required}
+      CONSUL_HOST: ${CONSUL_HOST:?CONSUL_HOST is required}
+      CONSUL_PORT: ${CONSUL_PORT:?CONSUL_PORT is required}
+      DB_URL: jdbc:postgresql://postgres:5432/alerting_db
+      SPRING_DATASOURCE_HIKARI_MAXIMUM_POOL_SIZE: 5
+      DB_USER: ${ALERTING_DB_USER:?ALERTING_DB_USER is required}
+      DB_PASSWORD: ${ALERTING_DB_PASSWORD:?ALERTING_DB_PASSWORD is required}
+      KAFKA_BOOTSTRAP_SERVERS: ${KAFKA_BOOTSTRAP_SERVERS:?KAFKA_BOOTSTRAP_SERVERS is required}
+      COOKIE_ACCESS_NAME: ${COOKIE_ACCESS_NAME:?COOKIE_ACCESS_NAME is required}
+      COOKIE_CSRF_NAME: ${COOKIE_CSRF_NAME:?COOKIE_CSRF_NAME is required}
+      JWT_ISSUER: ${JWT_ISSUER:?JWT_ISSUER is required}
+      JWT_AUDIENCE: ${JWT_AUDIENCE:?JWT_AUDIENCE is required}
+      JWT_PUBLIC_KEY_PATH: ${JWT_PUBLIC_KEY_PATH:?JWT_PUBLIC_KEY_PATH is required}
+      MAX_PAGE_SIZE: ${MAX_PAGE_SIZE:?MAX_PAGE_SIZE is required}
+      NETWORK_SERVICE_INTERNAL_URL: ${NETWORK_SERVICE_INTERNAL_URL:?NETWORK_SERVICE_INTERNAL_URL is required}
+      TELEMETRY_SAMPLED_TOPIC: ${TELEMETRY_SAMPLED_TOPIC:?TELEMETRY_SAMPLED_TOPIC is required}
+      NETWORK_CHANGED_TOPIC: ${NETWORK_CHANGED_TOPIC:?NETWORK_CHANGED_TOPIC is required}
+      COMPLAINT_CHANGED_TOPIC: ${COMPLAINT_CHANGED_TOPIC:?COMPLAINT_CHANGED_TOPIC is required}
+      ALERT_CHANGED_TOPIC: ${ALERT_CHANGED_TOPIC:?ALERT_CHANGED_TOPIC is required}
+      ALERTING_OUTBOX_POLL_MS: ${ALERTING_OUTBOX_POLL_MS:?ALERTING_OUTBOX_POLL_MS is required}
+      ALERTING_OUTBOX_BATCH_SIZE: ${ALERTING_OUTBOX_BATCH_SIZE:?ALERTING_OUTBOX_BATCH_SIZE is required}
+      OUTBOX_RETENTION_DAYS: ${OUTBOX_RETENTION_DAYS:-7}
+      ALERTING_CLIENT_TIMEOUT_MS: ${ALERTING_CLIENT_TIMEOUT_MS:?ALERTING_CLIENT_TIMEOUT_MS is required}
+      INTERNAL_SERVICE_TOKEN: ${INTERNAL_SERVICE_TOKEN:?INTERNAL_SERVICE_TOKEN is required}
+      SPRING_CLOUD_INETUTILS_PREFERRED_NETWORKS_0: ${APP_NET_PREFERRED_NETWORK:?APP_NET_PREFERRED_NETWORK is required}
+    volumes:
+      - ./infra/certs/jwt-public.pem:/etc/tanksight/certs/jwt-public.pem:ro
+    depends_on:
+      consul:
+        condition: service_healthy
+      postgres:
+        condition: service_healthy
+      kafka:
+        condition: service_healthy
+      network-service:
+        condition: service_healthy
+    networks:
+      - app_net
+      - data_net
+    healthcheck:
+      test: ["CMD", "/app/application", "--healthcheck"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+    read_only: true
+    cap_drop:
+      - ALL
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,size=64m
+    security_opt:
+      - no-new-privileges:true
+    restart: unless-stopped
+    deploy:
+      resources:
+        limits:
+          cpus: *default-cpu-limit
+          memory: ${ALERTING_MEM_LIMIT:-384M}
+          pids: 256
+    logging: *default-logging
+
+  realtime-service:
+    build:
+      context: ./services/realtime-service
+      dockerfile: Dockerfile
+      target: ${BUILD_TARGET:-jvm}
+    environment:
+      SPRING_PROFILES_ACTIVE: ${APP_ENV:?APP_ENV is required}
+      CONSUL_HOST: ${CONSUL_HOST:?CONSUL_HOST is required}
+      CONSUL_PORT: ${CONSUL_PORT:?CONSUL_PORT is required}
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+      REDIS_PASSWORD: ${REDIS_PASSWORD:?REDIS_PASSWORD is required}
+      KAFKA_BOOTSTRAP_SERVERS: ${KAFKA_BOOTSTRAP_SERVERS:?KAFKA_BOOTSTRAP_SERVERS is required}
+      COOKIE_ACCESS_NAME: ${COOKIE_ACCESS_NAME:?COOKIE_ACCESS_NAME is required}
+      JWT_ISSUER: ${JWT_ISSUER:?JWT_ISSUER is required}
+      JWT_AUDIENCE: ${JWT_AUDIENCE:?JWT_AUDIENCE is required}
+      JWT_PUBLIC_KEY_PATH: ${JWT_PUBLIC_KEY_PATH:?JWT_PUBLIC_KEY_PATH is required}
+      NETWORK_SERVICE_INTERNAL_URL: ${NETWORK_SERVICE_INTERNAL_URL:?NETWORK_SERVICE_INTERNAL_URL is required}
+      TELEMETRY_SERVICE_INTERNAL_URL: ${TELEMETRY_SERVICE_INTERNAL_URL:?TELEMETRY_SERVICE_INTERNAL_URL is required}
+      ALERTING_SERVICE_INTERNAL_URL: ${ALERTING_SERVICE_INTERNAL_URL:?ALERTING_SERVICE_INTERNAL_URL is required}
+      TELEMETRY_SAMPLED_TOPIC: ${TELEMETRY_SAMPLED_TOPIC:?TELEMETRY_SAMPLED_TOPIC is required}
+      NETWORK_CHANGED_TOPIC: ${NETWORK_CHANGED_TOPIC:?NETWORK_CHANGED_TOPIC is required}
+      ALERT_CHANGED_TOPIC: ${ALERT_CHANGED_TOPIC:?ALERT_CHANGED_TOPIC is required}
+      COMPLAINT_CHANGED_TOPIC: ${COMPLAINT_CHANGED_TOPIC:?COMPLAINT_CHANGED_TOPIC is required}
+      SSE_HEARTBEAT_INTERVAL_MS: ${SSE_HEARTBEAT_INTERVAL_MS:?SSE_HEARTBEAT_INTERVAL_MS is required}
+      REALTIME_CLIENT_TIMEOUT_MS: ${REALTIME_CLIENT_TIMEOUT_MS:?REALTIME_CLIENT_TIMEOUT_MS is required}
+      REALTIME_SNAPSHOT_TTL_SECONDS: ${REALTIME_SNAPSHOT_TTL_SECONDS:?REALTIME_SNAPSHOT_TTL_SECONDS is required}
+      SSE_MAX_CONNECTIONS_PER_IP: ${SSE_MAX_CONNECTIONS_PER_IP:?SSE_MAX_CONNECTIONS_PER_IP is required}
+      SSE_MAX_CONNECTIONS_TOTAL: ${SSE_MAX_CONNECTIONS_TOTAL:?SSE_MAX_CONNECTIONS_TOTAL is required}
+      TRUSTED_PROXY_CIDRS: ${TRUSTED_PROXY_CIDRS:?TRUSTED_PROXY_CIDRS is required}
+      INTERNAL_SERVICE_TOKEN: ${INTERNAL_SERVICE_TOKEN:?INTERNAL_SERVICE_TOKEN is required}
+      SPRING_CLOUD_INETUTILS_PREFERRED_NETWORKS_0: ${APP_NET_PREFERRED_NETWORK:?APP_NET_PREFERRED_NETWORK is required}
+    volumes:
+      - ./infra/certs/jwt-public.pem:/etc/tanksight/certs/jwt-public.pem:ro
+    depends_on:
+      consul:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      kafka:
+        condition: service_healthy
+      network-service:
+        condition: service_healthy
+      telemetry-service:
+        condition: service_healthy
+      alerting-service:
+        condition: service_healthy
+    networks:
+      - app_net
+      - data_net
+    healthcheck:
+      test: ["CMD", "/app/application", "--healthcheck"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+    read_only: true
+    cap_drop:
+      - ALL
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,size=64m
+    security_opt:
+      - no-new-privileges:true
+    restart: unless-stopped
+    deploy:
+      resources:
+        limits:
+          cpus: *default-cpu-limit
+          memory: ${REALTIME_MEM_LIMIT:-384M}
+          pids: 256
+    logging: *default-logging
+
+  complaints-service:
+    build:
+      context: ./services/complaints-service
+      dockerfile: Dockerfile
+      target: ${BUILD_TARGET:-jvm}
+    environment:
+      SPRING_PROFILES_ACTIVE: ${APP_ENV:?APP_ENV is required}
+      CONSUL_HOST: ${CONSUL_HOST:?CONSUL_HOST is required}
+      CONSUL_PORT: ${CONSUL_PORT:?CONSUL_PORT is required}
+      DB_URL: jdbc:postgresql://postgres:5432/complaints_db
+      SPRING_DATASOURCE_HIKARI_MAXIMUM_POOL_SIZE: 5
+      DB_USER: ${COMPLAINTS_DB_USER:?COMPLAINTS_DB_USER is required}
+      DB_PASSWORD: ${COMPLAINTS_DB_PASSWORD:?COMPLAINTS_DB_PASSWORD is required}
+      KAFKA_BOOTSTRAP_SERVERS: ${KAFKA_BOOTSTRAP_SERVERS:?KAFKA_BOOTSTRAP_SERVERS is required}
+      COOKIE_ACCESS_NAME: ${COOKIE_ACCESS_NAME:?COOKIE_ACCESS_NAME is required}
+      COOKIE_CSRF_NAME: ${COOKIE_CSRF_NAME:?COOKIE_CSRF_NAME is required}
+      JWT_ISSUER: ${JWT_ISSUER:?JWT_ISSUER is required}
+      JWT_AUDIENCE: ${JWT_AUDIENCE:?JWT_AUDIENCE is required}
+      JWT_PUBLIC_KEY_PATH: ${JWT_PUBLIC_KEY_PATH:?JWT_PUBLIC_KEY_PATH is required}
+      MAX_PAGE_SIZE: ${MAX_PAGE_SIZE:?MAX_PAGE_SIZE is required}
+      IDENTITY_SERVICE_INTERNAL_URL: ${IDENTITY_SERVICE_INTERNAL_URL:?IDENTITY_SERVICE_INTERNAL_URL is required}
+      NETWORK_SERVICE_INTERNAL_URL: ${NETWORK_SERVICE_INTERNAL_URL:?NETWORK_SERVICE_INTERNAL_URL is required}
+      COMPLAINT_CHANGED_TOPIC: ${COMPLAINT_CHANGED_TOPIC:?COMPLAINT_CHANGED_TOPIC is required}
+      COMPLAINTS_SEED_ENABLED: ${COMPLAINTS_SEED_ENABLED:?COMPLAINTS_SEED_ENABLED is required}
+      COMPLAINTS_SEED_PATH: ${COMPLAINTS_SEED_PATH:?COMPLAINTS_SEED_PATH is required}
+      COMPLAINTS_OUTBOX_POLL_MS: ${COMPLAINTS_OUTBOX_POLL_MS:?COMPLAINTS_OUTBOX_POLL_MS is required}
+      COMPLAINTS_OUTBOX_BATCH_SIZE: ${COMPLAINTS_OUTBOX_BATCH_SIZE:?COMPLAINTS_OUTBOX_BATCH_SIZE is required}
+      OUTBOX_RETENTION_DAYS: ${OUTBOX_RETENTION_DAYS:-7}
+      COMPLAINTS_CLIENT_TIMEOUT_MS: ${COMPLAINTS_CLIENT_TIMEOUT_MS:?COMPLAINTS_CLIENT_TIMEOUT_MS is required}
+      INTERNAL_SERVICE_TOKEN: ${INTERNAL_SERVICE_TOKEN:?INTERNAL_SERVICE_TOKEN is required}
+      SPRING_CLOUD_INETUTILS_PREFERRED_NETWORKS_0: ${APP_NET_PREFERRED_NETWORK:?APP_NET_PREFERRED_NETWORK is required}
+    volumes:
+      - ./infra/certs/jwt-public.pem:/etc/tanksight/certs/jwt-public.pem:ro
+      - ./seeds/complaint-categories.seed.json:/etc/tanksight/seeds/complaint-categories.seed.json:ro
+    depends_on:
+      consul:
+        condition: service_healthy
+      postgres:
+        condition: service_healthy
+      kafka:
+        condition: service_healthy
+      identity-service:
+        condition: service_healthy
+      network-service:
+        condition: service_healthy
+    networks:
+      - app_net
+      - data_net
+    healthcheck:
+      test: ["CMD", "/app/application", "--healthcheck"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+    read_only: true
+    cap_drop:
+      - ALL
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,size=64m
+    security_opt:
+      - no-new-privileges:true
+    restart: unless-stopped
+    deploy:
+      resources:
+        limits:
+          cpus: *default-cpu-limit
+          memory: ${COMPLAINTS_MEM_LIMIT:-384M}
+          pids: 256
+    logging: *default-logging
+
+networks:
+  edge_net:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: ${EDGE_NET_SUBNET:?EDGE_NET_SUBNET is required}
+  app_net:
+    driver: bridge
+    internal: true
+    ipam:
+      config:
+        - subnet: ${APP_NET_SUBNET:?APP_NET_SUBNET is required}
+  data_net:
+    driver: bridge
+    internal: true
+    ipam:
+      config:
+        - subnet: ${DATA_NET_SUBNET:?DATA_NET_SUBNET is required}
+
+volumes:
+  consul_data:
+  redis_data:
+  postgres_data:
+  kafka_data:
