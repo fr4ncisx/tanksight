@@ -37,8 +37,8 @@ Thumbs.db
 !.vscode/settings.json
 node_modules/
 dist/
-build/
-out/
+/build/
+/out/
 coverage/
 *.tsbuildinfo
 target/
