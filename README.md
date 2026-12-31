@@ -23,10 +23,6 @@ Independent demo platform designed to help cities keep residents informed about 
 
 ![TankSight Public Portal and Map](assets/preview/public-portal.webp)
 
-### Flow Charts (`/flows`)
-
-![TankSight Network Flow Charts](assets/preview/flows.webp)
-
 ### Cuts & Active Alerts (`/cuts`)
 
 ![TankSight Cuts and Active Alerts](assets/preview/cuts.webp)
@@ -39,6 +35,10 @@ Independent demo platform designed to help cities keep residents informed about 
 
 ![TankSight Operations Console](assets/preview/operator.webp)
 
+### Operations Flow Metrics (`/operator/flows` — Staff Only)
+
+![TankSight Operations Flow Metrics](assets/preview/operator-flows.webp)
+
 ### Resident Portal (`/citizen`)
 
 ![TankSight Resident Portal](assets/preview/citizen.webp)
@@ -46,8 +46,6 @@ Independent demo platform designed to help cities keep residents informed about 
 ### Mobile Layout (`390 px`)
 
 ![TankSight Mobile Public and Resident Views](assets/preview/mobile-pair.webp)
-
-> **Note:** Light-mode screenshots at full width so text stays readable directly in the README. The app interface is in Spanish (`es-AR`). Additional views cover sign-in (`/access`), field crew work orders (`/crew`), admin tools (`/admin`), and legal/transparency pages (`/privacy`, `/terms`, `/transparency`).
 
 ---
 
@@ -74,8 +72,8 @@ TankSight models how a modern civic platform can close that gap for everyone acr
 
 | Who benefits | How TankSight helps |
 | :--- | :--- |
-| Residents | See at a glance if their neighborhood is operating normally, spot scheduled maintenance cuts early, inspect network flow trends, and submit complaints with clear status tracking. |
-| Operations teams | Catch abnormal conditions sooner, monitor private tank levels behind staff sign-in, organize incoming complaints by sector, publish scheduled cuts, and dispatch crews in seconds. |
+| Residents | See at a glance whether their neighborhood has normal pressure, low pressure, a supply outage, a scheduled cut, an external fault, or another fault, and submit complaints with clear status tracking. |
+| Operations teams | Catch abnormal conditions sooner, monitor private tank levels and flow metrics behind staff sign-in, organize incoming complaints by sector, publish scheduled cuts, and dispatch crews in seconds. |
 | Field crews | Receive focused, mobile-ready work orders with exact street address, sector, resident description, and quick resolution notes instead of verbal handoffs. |
 | Civic trust & privacy | Publish useful public status without exposing sensitive tank volumes, recovery estimates, or personal resident records. Legal and transparency pages explain every data boundary in plain language. |
 
@@ -139,11 +137,11 @@ bun run reset
 
 | Area | What it does |
 | :--- | :--- |
-| Public overview (`/`) | Displays main aqueduct inflow, citywide outflow, an interactive map of tanks and cisterns, and sector status. |
+| Public overview (`/`) | Displays overall supply condition, normal-pressure sector count, scheduled cuts, active alerts, and an interactive map of tanks and sectors — with no raw flow metrics exposed publicly. |
 | Navigation & themes | Sticky frosted-glass top bar with smooth view transitions and a light/dark (OLED) toggle. |
-| Cuts & alerts (`/cuts`) | Separates active alerts from scheduled maintenance cuts with direct links to each sector on the map. |
-| Flow charts (`/flows`) | Shows citywide inflow and outflow (`24h`, `7d`, `30d`) with hover/touch time lookup and a per-tank summary table. |
-| Sector coverage | Highlights reference service areas on the map while keeping internal tank levels, volumes, and ETA private to staff. |
+| Cuts & alerts (`/cuts`) | Separates active alerts (with service condition badges) from scheduled maintenance cuts with direct links to each sector on the map. |
+| Operations flow metrics (`/operator/flows`) | Staff-only (`OPERATOR` and `ADMIN`) inflow and outflow charts (`24h`, `7d`, `30d`) with hover/touch time lookup and per-tank summary table. |
+| Sector coverage | Highlights reference service areas on the map while keeping internal tank levels, volumes, flow rates, and ETA private to staff. |
 | Resident signup (`/accounts`) | Two-step flow with customer-number lookup, invoice guide, masked pre-fill, duplicate recovery, and optional neighborhood picker. |
 | Resident portal (`/citizen`) | Shows home address status, sector notices, a complaint form, and paginated complaint history. |
 | Operations console (`/operator`) | Gives staff tank levels, alert handling, scheduled cuts management, complaint review, and crew dispatch. |
@@ -206,7 +204,7 @@ $env:BUILD_TARGET = 'native'; docker compose --env-file .env.example up -d --bui
 | `services/api-gateway/` | Entry point that handles routing, session checks, rate limits, and circuit breakers. |
 | `services/identity-service/` | Accounts, sign-in, lockout protection, customer lookup, and role management. |
 | `services/network-service/` | Map data for the 6 tanks/cisterns, 6 service sectors, water sources, and scheduled cuts. |
-| `services/telemetry-service/` | Stores flow readings, handles retention cleanup, and serves chart data. |
+| `services/telemetry-service/` | Stores flow readings, handles retention cleanup, and serves staff-only chart data (`/api/v1/operator/metrics/flow`). |
 | `services/simulator-service/` | Demo-only generator for simulated water readings and incident presets. |
 | `services/alerting-service/` | Watches incoming readings, prevents duplicate alerts, and publishes alert updates. |
 | `services/realtime-service/` | Streams live status updates to open browser sessions. |
