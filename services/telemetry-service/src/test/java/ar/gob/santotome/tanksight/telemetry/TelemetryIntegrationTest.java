@@ -178,21 +178,39 @@ class TelemetryIntegrationTest {
         .andExpect(status().isOk())
         .andExpect(jsonPath("$.volumeM3").value(1050.0));
 
-    MvcResult pubResult =
+    String citizenToken = signAccessToken("CITIZEN");
+    String crewToken = signAccessToken("CREW");
+    String operatorToken = signAccessToken("OPERATOR");
+
+    mockMvc
+        .perform(get("/api/v1/public/metrics/flow?range=24h"))
+        .andExpect(status().isUnauthorized());
+
+    mockMvc
+        .perform(
+            get("/api/v1/operator/metrics/flow?range=24h")
+                .cookie(new Cookie("TS_ACCESS", citizenToken)))
+        .andExpect(status().isForbidden());
+
+    mockMvc
+        .perform(
+            get("/api/v1/operator/metrics/flow?range=24h").cookie(new Cookie("TS_ACCESS", crewToken)))
+        .andExpect(status().isForbidden());
+
+    MvcResult flowResult =
         mockMvc
-            .perform(get("/api/v1/public/metrics/flow?range=24h"))
+            .perform(
+                get("/api/v1/operator/metrics/flow?range=24h")
+                    .cookie(new Cookie("TS_ACCESS", operatorToken)))
             .andExpect(status().isOk())
             .andExpect(jsonPath("$.latestTotalInflowM3h").value(90.0))
             .andExpect(jsonPath("$.latestTotalOutflowM3h").value(270.0))
             .andReturn();
-    assertThat(pubResult.getResponse().getContentAsString())
+    assertThat(flowResult.getResponse().getContentAsString())
         .doesNotContain("tankId")
         .doesNotContain("CIST-NORTE")
         .doesNotContain("etaMinutes")
         .doesNotContain("levelPct");
-
-    String citizenToken = signAccessToken("CITIZEN");
-    String operatorToken = signAccessToken("OPERATOR");
 
     mockMvc
         .perform(

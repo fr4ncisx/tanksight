@@ -13,7 +13,7 @@ public final class TelemetryViews {
   public record PagedHistoryView(
       List<TelemetryReading> items, int page, int size, long totalElements) {}
 
-  public record PublicFlowMetricsView(
+  public record FlowMetricsView(
       String range,
       double latestTotalInflowM3h,
       double latestTotalOutflowM3h,

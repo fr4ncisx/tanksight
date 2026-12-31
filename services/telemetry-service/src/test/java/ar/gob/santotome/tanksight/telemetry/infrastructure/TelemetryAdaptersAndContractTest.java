@@ -112,7 +112,7 @@ class TelemetryAdaptersAndContractTest {
         .containsKeys(
             "/internal/v1/telemetry",
             "/internal/v1/telemetry/latest",
-            "/api/v1/public/metrics/flow");
+            "/api/v1/operator/metrics/flow");
 
     JsonNode schema =
         jsonMapper.readTree(

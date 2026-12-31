@@ -67,12 +67,12 @@ class TelemetryApplicationServiceTest {
                 new TelemetryReading(
                     UUID.randomUUID(), tankId, "T1", NOW, 72, 36, 20, 10, 2.5, 50, 250, 500, null, 36, "sim", NOW)));
 
-    assertThat(service.getPublicFlowMetrics(null).range()).isEqualTo("24h");
-    assertThat(service.getPublicFlowMetrics("7d").range()).isEqualTo("7d");
+    assertThat(service.getFlowMetrics(null).range()).isEqualTo("24h");
+    assertThat(service.getFlowMetrics("7d").range()).isEqualTo("7d");
     verify(repo).findAggregatedFlow(any(), eq("1 hour"));
-    assertThat(service.getPublicFlowMetrics("30d").range()).isEqualTo("30d");
+    assertThat(service.getFlowMetrics("30d").range()).isEqualTo("30d");
     verify(repo).findAggregatedFlow(any(), eq("6 hours"));
-    assertThatThrownBy(() -> service.getPublicFlowMetrics("90d"))
+    assertThatThrownBy(() -> service.getFlowMetrics("90d"))
         .isInstanceOf(TelemetryDomainException.class);
 
     when(repo.findTankHistory(eq(tankId), any(), eq(0), eq(20))).thenReturn(List.of());

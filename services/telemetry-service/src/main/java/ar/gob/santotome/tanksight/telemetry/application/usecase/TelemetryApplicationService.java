@@ -4,7 +4,7 @@ import ar.gob.santotome.tanksight.telemetry.application.command.IngestTelemetryC
 import ar.gob.santotome.tanksight.telemetry.application.port.TelemetryUseCase;
 import ar.gob.santotome.tanksight.telemetry.application.query.TelemetryViews.IngestResultView;
 import ar.gob.santotome.tanksight.telemetry.application.query.TelemetryViews.PagedHistoryView;
-import ar.gob.santotome.tanksight.telemetry.application.query.TelemetryViews.PublicFlowMetricsView;
+import ar.gob.santotome.tanksight.telemetry.application.query.TelemetryViews.FlowMetricsView;
 import ar.gob.santotome.tanksight.telemetry.domain.exception.TelemetryDomainException;
 import ar.gob.santotome.tanksight.telemetry.domain.model.AggregatedFlowBucket;
 import ar.gob.santotome.tanksight.telemetry.domain.model.TankSpec;
@@ -94,7 +94,7 @@ public class TelemetryApplicationService implements TelemetryUseCase {
   }
 
   @Override
-  public PublicFlowMetricsView getPublicFlowMetrics(String range) {
+  public FlowMetricsView getFlowMetrics(String range) {
     String normalized = normalizeRange(range);
     Duration window = parseRangeDuration(normalized);
     String bucketInterval =
@@ -115,7 +115,7 @@ public class TelemetryApplicationService implements TelemetryUseCase {
             latest.stream().mapToDouble(TelemetryReading::outflowM3h).sum());
     double totalInLs = HydraulicEngine.round2(totalInM3h / 3.6);
     double totalOutLs = HydraulicEngine.round2(totalOutM3h / 3.6);
-    return new PublicFlowMetricsView(
+    return new FlowMetricsView(
         normalized, totalInM3h, totalOutM3h, totalInLs, totalOutLs, buckets);
   }
 

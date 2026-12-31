@@ -19,9 +19,9 @@ paths:
       responses:
         '200':
           description: Latest computed telemetry reading per tank
-  /api/v1/public/metrics/flow:
+  /api/v1/operator/metrics/flow:
     get:
-      operationId: getPublicFlowMetrics
+      operationId: getOperatorFlowMetrics
       parameters:
         - name: range
           in: query
@@ -31,7 +31,7 @@ paths:
             default: 24h
       responses:
         '200':
-          description: Aggregated city-wide flow metrics without tank-level breakdown
+          description: Aggregated city-wide flow metrics restricted to OPERATOR and ADMIN roles
   /api/v1/operator/telemetry/latest:
     get:
       operationId: listOperatorLatestTelemetry
