@@ -1,0 +1,55 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: simulator-service
+  config:
+    import: "optional:consul:"
+  cloud:
+    consul:
+      host: ${CONSUL_HOST}
+      port: ${CONSUL_PORT}
+      config:
+        enabled: true
+        fail-fast: false
+        format: YAML
+        prefixes: config
+      discovery:
+        prefer-ip-address: true
+        health-check-path: /actuator/health/readiness
+        health-check-interval: 10s
+    loadbalancer:
+      eager-load:
+        clients:
+          - network-service
+          - telemetry-service
+
+management:
+  endpoint:
+    health:
+      probes:
+        enabled: true
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+
+logging:
+  structured:
+    format:
+      console: ecs
+
+tanksight:
+  simulator:
+    internal-service-token: ${INTERNAL_SERVICE_TOKEN}
+    access-cookie-name: ${COOKIE_ACCESS_NAME}
+    csrf-cookie-name: ${COOKIE_CSRF_NAME}
+    jwt-issuer: ${JWT_ISSUER}
+    jwt-audience: ${JWT_AUDIENCE}
+    jwt-public-key-path: ${JWT_PUBLIC_KEY_PATH}
+    network-service-base-url: ${NETWORK_SERVICE_INTERNAL_URL}
+    telemetry-service-base-url: ${TELEMETRY_SERVICE_INTERNAL_URL}
+    tick-ms: ${SIMULATOR_TICK_MS}
+    scheduler-enabled: ${SIMULATOR_SCHEDULER_ENABLED}
+    client-timeout-ms: ${SIMULATOR_CLIENT_TIMEOUT_MS}
