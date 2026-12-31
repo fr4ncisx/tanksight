@@ -14,9 +14,10 @@ export type {
   PublicTank,
   PublicZone,
   ScheduledCut,
+  ServiceCondition,
   TankSnapshot
 } from './network';
-export type { FlowBucket, PublicFlowMetrics, SimulatorState } from './telemetry';
+export type { FlowBucket, OperatorFlowMetrics, SimulatorState } from './telemetry';
 export type { AlertRule, OperatorAlert, PublicAlert } from './alerting';
 export type {
   Complaint,

@@ -23,9 +23,9 @@ export const messages = {
     notFound: 'TankSight — Página no encontrada'
   },
   pageDescriptions: {
-    portal: 'Proyecto independiente para consultar el estado de la red de agua potable, cortes programados, caudales y reclamos en Santo Tomé, Santa Fe.',
+    portal: 'Proyecto independiente para consultar el estado del servicio de agua potable, cortes programados y reclamos en Santo Tomé, Santa Fe.',
     cuts: 'Cortes programados y alertas activas del servicio de agua en Santo Tomé, Santa Fe.',
-    flows: 'Caudales de ingreso y salida de agua de la red de Santo Tomé, Santa Fe, con histórico de las últimas horas.',
+    flows: 'Panel interno de caudales de ingreso y salida de agua para equipos de operación.',
     access: 'Ingresá a tu cuenta de TankSight en Santo Tomé, Santa Fe.',
     accounts: 'Creá tu cuenta ciudadana en TankSight para gestionar reclamos de agua en Santo Tomé, Santa Fe.',
     recovery: 'Solicitá instrucciones para recuperar el acceso a tu cuenta de TankSight.',
@@ -63,6 +63,22 @@ export const messages = {
     OUT_OF_SERVICE: 'Sin servicio',
     SCHEDULED_CUT: 'Corte programado'
   },
+  serviceConditions: {
+    NORMAL_PRESSURE: 'Presión normal',
+    LOW_PRESSURE: 'Baja presión',
+    SUPPLY_OUTAGE: 'Corte de suministro',
+    SCHEDULED_CUT: 'Corte programado',
+    EXTERNAL_FAULT: 'Falla externa',
+    OTHER_FAULT: 'Otra falla'
+  },
+  serviceConditionHints: {
+    NORMAL_PRESSURE: 'Suministro habitual sin fallas reportadas.',
+    LOW_PRESSURE: 'Presión reducida en uno o más sectores.',
+    SUPPLY_OUTAGE: 'Servicio interrumpido en sectores afectados.',
+    SCHEDULED_CUT: 'Interrupción programada por mantenimiento.',
+    EXTERNAL_FAULT: 'Afectación externa al sistema de abastecimiento.',
+    OTHER_FAULT: 'Incidencia operativa en revisión.'
+  },
   severity: {
     WARNING: 'Advertencia',
     CRITICAL: 'Crítica'
@@ -91,9 +107,9 @@ export const messages = {
     timeoutTitle: 'La consulta tardó demasiado',
     timeoutDescription:
       'El servicio no respondió a tiempo. Verificá tu conexión o intentá nuevamente.',
-    kpiInflow: 'Caudal de ingreso',
-    kpiOutflow: 'Caudal de salida',
-    kpiZones: 'Zonas en servicio normal',
+    kpiOverallCondition: 'Estado del suministro',
+    kpiZones: 'Zonas con presión normal',
+    kpiScheduledCuts: 'Cortes programados',
     kpiAlerts: 'Alertas activas',
     mapTitle: 'Mapa de cisternas y sectores',
     mapHintDesktop: 'Tocá o pasá el mouse por una torre. Usá + y − para acercar.',

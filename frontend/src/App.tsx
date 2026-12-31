@@ -82,8 +82,8 @@ export function AppContent() {
               <Route path="/" element={<PublicPortalPage />} />
               <Route path="/tanks" element={<PublicPortalPage />} />
               <Route path="/cuts" element={<CutsAndAlertsPage />} />
-              <Route path="/flows" element={<FlowMetricsPage />} />
-              <Route path="/flow" element={<Navigate to="/flows" replace />} />
+              <Route path="/flows" element={<Navigate to="/" replace />} />
+              <Route path="/flow" element={<Navigate to="/" replace />} />
               <Route path="/access" element={<LoginPage />} />
               <Route path="/login" element={<Navigate to="/access" replace />} />
               <Route path="/accounts" element={<RegisterPage />} />
@@ -91,6 +91,7 @@ export function AppContent() {
               <Route path="/recovery" element={<RecoveryPage />} />
               <Route path="/citizen" element={<CitizenPage />} />
               <Route path="/operator" element={<OperatorPage />} />
+              <Route path="/operator/flows" element={<FlowMetricsPage />} />
               <Route path="/crew" element={<CrewPage />} />
               <Route path="/admin" element={<AdminPage />} />
               <Route element={<LegalSection />}>

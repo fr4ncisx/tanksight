@@ -1,4 +1,4 @@
-import type { PublicOverview } from '../types/network';
+import type { PublicZone, ServiceCondition } from '../types/network';
 
 export function formatNumberAr(value: number, maxFractionDigits = 2): string {
   return new Intl.NumberFormat('es-AR', {
@@ -49,22 +49,18 @@ export function formatDateTime(iso: string): string {
   });
 }
 
-export function aqueductInflowStatus(
-  overview: PublicOverview,
-  averageInflowM3h: number | null
-): { label: string; toneClass: string } {
-  if (overview.totalInflowM3h <= 0) {
-    return { label: 'Sin ingreso', toneClass: 'status-out' };
+export function resolveZoneCondition(zone: Pick<PublicZone, 'status' | 'serviceCondition'>): ServiceCondition {
+  if (zone.serviceCondition) {
+    return zone.serviceCondition;
   }
-  if (
-    averageInflowM3h !== null &&
-    averageInflowM3h > 0 &&
-    overview.totalInflowM3h < averageInflowM3h * 0.7
-  ) {
-    return { label: 'Ingreso reducido', toneClass: 'status-at-risk' };
+  switch (zone.status) {
+    case 'SCHEDULED_CUT':
+      return 'SCHEDULED_CUT';
+    case 'OUT_OF_SERVICE':
+      return 'SUPPLY_OUTAGE';
+    case 'AT_RISK':
+      return 'LOW_PRESSURE';
+    default:
+      return 'NORMAL_PRESSURE';
   }
-  if (overview.totalInflowM3h < overview.totalOutflowM3h * 0.7) {
-    return { label: 'Anomalía de caudal', toneClass: 'status-at-risk' };
-  }
-  return { label: 'Ingreso normal', toneClass: 'status-normal' };
 }

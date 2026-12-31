@@ -7,7 +7,7 @@ export interface FlowBucket {
   sampleCount: number;
 }
 
-export interface PublicFlowMetrics {
+export interface OperatorFlowMetrics {
   range: string;
   latestTotalInflowM3h: number;
   latestTotalOutflowM3h: number;

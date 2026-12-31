@@ -23,7 +23,7 @@ export function TermsContent() {
         <article className="card legal-card">
           <h2>3. Carácter informativo</h2>
           <p className="legal-text">
-            Los estados de servicio, caudales agregados y datos del Acueducto Desvío Arijón se
+            Los estados de servicio publicados (presión normal, baja presión, cortes o fallas) se
             muestran con fines informativos y de demostración. No reemplazan comunicados oficiales,
             planos ni certificaciones técnicas.
           </p>

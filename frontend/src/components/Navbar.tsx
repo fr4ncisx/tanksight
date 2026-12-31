@@ -141,12 +141,6 @@ export function Navbar({ darkMode, onToggleDarkMode, showThemeToggle }: NavbarPr
       icon: <CalendarClock size={16} aria-hidden="true" />
     },
     {
-      key: 'flow',
-      to: '/flows',
-      label: messages.nav.flow,
-      icon: <Activity size={16} aria-hidden="true" />
-    },
-    {
       key: 'help',
       to: '/help',
       label: messages.nav.help,
@@ -162,6 +156,13 @@ export function Navbar({ darkMode, onToggleDarkMode, showThemeToggle }: NavbarPr
       label: 'Panel operativo',
       description: 'Cisternas, cobertura, alertas y despacho',
       icon: <Shield size={16} aria-hidden="true" />
+    });
+    roleOperationsItems.push({
+      key: 'flows',
+      to: '/operator/flows',
+      label: messages.nav.flow,
+      description: 'Caudales de ingreso, salida e histórico',
+      icon: <Activity size={16} aria-hidden="true" />
     });
   }
   if (hasRole('CREW') || hasRole('ADMIN')) {

@@ -1,4 +1,4 @@
-export type NavKey = 'map' | 'cuts' | 'flow' | 'help' | 'operations';
+export type NavKey = 'map' | 'cuts' | 'help' | 'operations';
 
 function normalizePath(pathname: string): string {
   return pathname.length > 1 ? pathname.replace(/\/+$/, '') : pathname;
@@ -11,9 +11,6 @@ export function navKeyForPath(pathname: string): NavKey | null {
   }
   if (path === '/cuts') {
     return 'cuts';
-  }
-  if (path === '/flows' || path === '/flow') {
-    return 'flow';
   }
   if (path === '/help') {
     return 'help';
@@ -34,9 +31,8 @@ export function navKeyForPath(pathname: string): NavKey | null {
 const NAV_ORDER: Record<NavKey, number> = {
   map: 0,
   cuts: 1,
-  flow: 2,
-  help: 3,
-  operations: 4
+  help: 2,
+  operations: 3
 };
 
 export function navOrderForPath(pathname: string): number | null {

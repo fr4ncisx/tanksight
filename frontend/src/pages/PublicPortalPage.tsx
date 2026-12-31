@@ -4,11 +4,24 @@ import { Link, useSearchParams } from 'react-router-dom';
 import { CisternLegendIcon, WaterTowerLegendIcon } from '../components/CivicVector';
 import { ServiceUnavailableState } from '../components/ErrorState';
 import { SkeletonBlock, SkeletonRows } from '../components/Loading';
-import { StatusBadge } from '../components/StatusBadge';
+import { ServiceConditionBadge, StatusBadge } from '../components/StatusBadge';
 import { ZoneMap } from '../components/ZoneMap';
-import { usePublicCuts, usePublicFlow, usePublicOverviewLive } from '../hooks/usePublicData';
+import { usePublicCuts, usePublicOverviewLive } from '../hooks/usePublicData';
 import { messages } from '../i18n/es-AR';
-import { aqueductInflowStatus, formatNumberAr } from '../utils/formatters';
+import type { ServiceCondition } from '../types/network';
+import { resolveZoneCondition } from '../utils/formatters';
+
+function deriveFallbackOverallCondition(
+  normalZones: number,
+  totalZones: number,
+  outOfServiceZones: number,
+  scheduledCutZones: number
+): ServiceCondition {
+  if (outOfServiceZones > 0) return 'SUPPLY_OUTAGE';
+  if (scheduledCutZones > 0) return 'SCHEDULED_CUT';
+  if (normalZones < totalZones) return 'LOW_PRESSURE';
+  return 'NORMAL_PRESSURE';
+}
 
 export function PublicPortalPage() {
   const [searchParams] = useSearchParams();
@@ -24,25 +37,27 @@ export function PublicPortalPage() {
   }, [initialZone]);
 
   const { overview, overviewQuery, retryAll } = usePublicOverviewLive();
-  const flowQuery = usePublicFlow('24h');
   const cutsQuery = usePublicCuts();
 
   const activeCuts = (cutsQuery.data?.items ?? overview?.activeCuts ?? []).filter(
     (cut) => cut.status === 'ACTIVE' || cut.status === 'SCHEDULED'
   );
-  const buckets = flowQuery.data?.buckets ?? [];
-  const averageInflowM3h =
-    buckets.length > 0
-      ? buckets.reduce((sum, item) => sum + item.totalInflowM3h, 0) / buckets.length
-      : null;
-  const aqueductStatus = overview ? aqueductInflowStatus(overview, averageInflowM3h) : null;
+  const overallCondition = overview
+    ? (overview.overallCondition ??
+      deriveFallbackOverallCondition(
+        overview.normalZones,
+        overview.totalZones,
+        overview.outOfServiceZones,
+        overview.scheduledCutZones
+      ))
+    : null;
   const issueZones = overview
     ? overview.zones.filter((zone) => zone.status !== 'NORMAL')
     : [];
   const summaryLine = overview
     ? issueZones.length === 0
-      ? `Los ${overview.totalZones} barrios funcionan con servicio normal.`
-      : `${overview.normalZones} de ${overview.totalZones} barrios funcionan con normalidad. Requieren atención: ${issueZones.map((zone) => zone.name).join(', ')}.`
+      ? `Los ${overview.totalZones} barrios funcionan con presión normal.`
+      : `${overview.normalZones} de ${overview.totalZones} barrios con presión normal. Requieren atención: ${issueZones.map((zone) => zone.name).join(', ')}.`
     : null;
 
   const focusZoneOnMap = (zoneId: string) => {
@@ -81,40 +96,20 @@ export function PublicPortalPage() {
 
       <section className="kpi-grid" aria-label="Indicadores principales">
         <article className="card kpi-card kpi-aqueduct">
-          <div className="kpi-head-row">
-            <span className="kpi-label">Acueducto Desvío Arijón</span>
-            {aqueductStatus && (
-              <span className="status-indicator">
-                <span className={`status-dot ${aqueductStatus.toneClass}`} aria-hidden="true" />
-                <span>{aqueductStatus.label}</span>
-              </span>
-            )}
-          </div>
-          {overview ? (
+          <span className="kpi-label">{messages.portal.kpiOverallCondition}</span>
+          {overallCondition ? (
             <>
-              <span className="kpi-value mono">{formatNumberAr(overview.totalInflowM3h, 0)} m³/h</span>
+              <div style={{ paddingTop: 4 }}>
+                <ServiceConditionBadge condition={overallCondition} />
+              </div>
               <span className="kpi-sub">
-                {formatNumberAr(overview.totalInflowM3h / 3.6, 0)} litros por segundo · {messages.portal.kpiInflow}
+                {messages.serviceConditionHints[overallCondition]}
               </span>
             </>
           ) : (
             <>
               <SkeletonBlock height={30} width="65%" />
-              <SkeletonBlock height={14} width="45%" />
-            </>
-          )}
-        </article>
-        <article className="card kpi-card">
-          <span className="kpi-label">{messages.portal.kpiOutflow}</span>
-          {overview ? (
-            <>
-              <span className="kpi-value mono">{formatNumberAr(overview.totalOutflowM3h, 0)} m³/h</span>
-              <span className="kpi-sub">{formatNumberAr(overview.totalOutflowM3h / 3.6, 0)} litros por segundo</span>
-            </>
-          ) : (
-            <>
-              <SkeletonBlock height={30} width="65%" />
-              <SkeletonBlock height={14} width="45%" />
+              <SkeletonBlock height={14} width="75%" />
             </>
           )}
         </article>
@@ -137,12 +132,28 @@ export function PublicPortalPage() {
           )}
         </article>
         <article className="card kpi-card">
+          <span className="kpi-label">{messages.portal.kpiScheduledCuts}</span>
+          {overview ? (
+            <>
+              <span className="kpi-value mono">{activeCuts.length}</span>
+              <span className="kpi-sub">
+                {activeCuts.length === 0 ? 'Sin cortes previstos' : 'Vigentes o programados'}
+              </span>
+            </>
+          ) : (
+            <>
+              <SkeletonBlock height={30} width="35%" />
+              <SkeletonBlock height={14} width="65%" />
+            </>
+          )}
+        </article>
+        <article className="card kpi-card">
           <span className="kpi-label">{messages.portal.kpiAlerts}</span>
           {overview ? (
             <>
               <span className="kpi-value mono">{overview.activeAlertsCount}</span>
               <span className="kpi-sub">
-                {`${activeCuts.length} ${activeCuts.length === 1 ? 'zona con corte programado' : 'zonas con corte programado'}`}
+                {overview.activeAlertsCount === 0 ? 'Sin incidencias activas' : 'En seguimiento operativo'}
               </span>
             </>
           ) : (
@@ -213,7 +224,7 @@ export function PublicPortalPage() {
                       </span>
                     )}
                   </div>
-                  <StatusBadge status={zone.status} />
+                  <ServiceConditionBadge condition={resolveZoneCondition(zone)} />
                 </button>
               ))}
             </div>

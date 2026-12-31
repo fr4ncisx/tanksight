@@ -1,3 +1,5 @@
+import type { ServiceCondition } from './network';
+
 export interface PublicAlert {
   id: string;
   zoneId: string | null;
@@ -6,6 +8,7 @@ export interface PublicAlert {
   severity: 'WARNING' | 'CRITICAL';
   status: 'OPEN' | 'ACKNOWLEDGED' | 'RESOLVED';
   derivedZoneStatus: string;
+  serviceCondition?: ServiceCondition;
   publicMessage: string;
   openedAt: string;
   resolvedAt: string | null;

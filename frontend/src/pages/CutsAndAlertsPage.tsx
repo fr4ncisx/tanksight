@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { EmptyStateVector } from '../components/CivicVector';
 import { ServiceUnavailableState } from '../components/ErrorState';
 import { SkeletonRows } from '../components/Loading';
+import { ServiceConditionBadge } from '../components/StatusBadge';
 import { usePublicCuts, usePublicOverviewLive } from '../hooks/usePublicData';
 import { messages } from '../i18n/es-AR';
 import { formatDateTime } from '../utils/formatters';
@@ -72,11 +73,15 @@ export function CutsAndAlertsPage() {
                       <strong>{resolvedZoneName}</strong>
                       <span className="muted">{alert.publicMessage}</span>
                     </div>
-                    <span
-                      className={`status-badge ${alert.severity === 'CRITICAL' ? 'status-out' : 'status-at-risk'}`}
-                    >
-                      {messages.severity[alert.severity]}
-                    </span>
+                    {alert.serviceCondition ? (
+                      <ServiceConditionBadge condition={alert.serviceCondition} />
+                    ) : (
+                      <span
+                        className={`status-badge ${alert.severity === 'CRITICAL' ? 'status-out' : 'status-at-risk'}`}
+                      >
+                        {messages.severity[alert.severity]}
+                      </span>
+                    )}
                   </div>
                 );
               })}

@@ -4,7 +4,7 @@ import { apiFetch } from '../api/client';
 import { isRetryableError } from '../api/errors';
 import type { PagedResponse } from '../types/common';
 import type { PublicOverview, ScheduledCut } from '../types/network';
-import type { PublicFlowMetrics } from '../types/telemetry';
+import type { OperatorFlowMetrics } from '../types/telemetry';
 
 const RETRY_DELAYS_MS = [1_000, 3_000];
 
@@ -52,10 +52,11 @@ export function usePublicOverviewLive() {
   };
 }
 
-export function usePublicFlow(range: '24h' | '7d' | '30d') {
+export function useOperatorFlow(range: '24h' | '7d' | '30d', enabled: boolean) {
   return useQuery({
-    queryKey: ['public-flow', range],
-    queryFn: () => apiFetch<PublicFlowMetrics>(`/api/v1/public/metrics/flow?range=${range}`),
+    queryKey: ['operator-flow', range],
+    enabled,
+    queryFn: () => apiFetch<OperatorFlowMetrics>(`/api/v1/operator/metrics/flow?range=${range}`),
     retry: shouldRetryPublicQuery,
     retryDelay: publicRetryDelay
   });

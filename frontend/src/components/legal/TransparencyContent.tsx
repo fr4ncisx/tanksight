@@ -28,14 +28,7 @@ export function TransparencyContent() {
                 <td data-label="Motivo">Información preventiva de servicio</td>
               </tr>
               <tr>
-                <td data-label="Tipo de dato">Caudal agregado de ingreso y salida</td>
-                <td data-label="Alcance">
-                  <span className="status-badge status-normal">Público</span>
-                </td>
-                <td data-label="Motivo">Seguimiento general de la red</td>
-              </tr>
-              <tr>
-                <td data-label="Tipo de dato">Niveles internos y tiempos estimados por tanque</td>
+                <td data-label="Tipo de dato">Caudales, niveles internos y tiempos estimados por tanque</td>
                 <td data-label="Alcance">
                   <span className="status-badge status-at-risk">Operación</span>
                 </td>
@@ -83,16 +76,16 @@ export function TransparencyContent() {
             hasta confirmar sus coordenadas exactas.
           </li>
           <li>
-            <strong>Acueducto Desvío Arijón:</strong> el indicador de caudal refleja el ingreso
-            general al sistema para detectar reducciones o interrupciones.
+            <strong>Acueducto Desvío Arijón:</strong> las afectaciones externas de suministro se
+            reflejan únicamente como estado del servicio para los vecinos, sin exponer mediciones
+            técnicas.
           </li>
         </ul>
         <h2>Consultas públicas disponibles</h2>
         <ul className="legal-list">
-          <li>Resumen general de estado de la red y caudales agregados.</li>
+          <li>Estado general del suministro (presión normal, baja presión, cortes o fallas).</li>
           <li>Listado de sectores y su situación operativa actual.</li>
-          <li>Alertas activas y cortes programados sin datos personales.</li>
-          <li>Histórico agregado de caudales por rango de tiempo.</li>
+          <li>Alertas activas y cortes programados sin datos personales ni métricas técnicas.</li>
         </ul>
       </article>
     </div>

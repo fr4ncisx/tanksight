@@ -1,6 +1,7 @@
 import { useState } from 'react';
+import { useQuery } from '@tanstack/react-query';
 import { ArrowLeft } from 'lucide-react';
-import { Link } from 'react-router-dom';
+import { Link, Navigate } from 'react-router-dom';
 import {
   Area,
   AreaChart,
@@ -10,10 +11,13 @@ import {
   XAxis,
   YAxis
 } from 'recharts';
+import { apiFetch } from '../api/client';
+import { useAuth } from '../auth/AuthContext';
 import { ServiceUnavailableState } from '../components/ErrorState';
 import { SkeletonBlock, SkeletonRows } from '../components/Loading';
-import { usePublicFlow, usePublicOverviewLive } from '../hooks/usePublicData';
+import { useOperatorFlow } from '../hooks/usePublicData';
 import { messages } from '../i18n/es-AR';
+import type { OperatorDashboard } from '../types/network';
 import { supportsHover } from '../utils/dom';
 import { formatBucketLabel, formatNumberAr } from '../utils/formatters';
 
@@ -40,11 +44,35 @@ function EmptyChartTooltip() {
 }
 
 export function FlowMetricsPage() {
+  const { user, loading: authLoading, hasRole } = useAuth();
   const [range, setRange] = useState<'24h' | '7d' | '30d'>('24h');
   const [selectedIndex, setSelectedIndex] = useState<number | null>(null);
   const [hoverIndex, setHoverIndex] = useState<number | null>(null);
-  const { overview, overviewQuery, retryAll } = usePublicOverviewLive();
-  const flowQuery = usePublicFlow(range);
+
+  const isAuthorized = Boolean(user && (hasRole('OPERATOR') || hasRole('ADMIN')));
+  const dashboardQuery = useQuery({
+    queryKey: ['operator-dashboard'],
+    enabled: isAuthorized,
+    queryFn: () => apiFetch<OperatorDashboard>('/api/v1/operator/dashboard')
+  });
+  const flowQuery = useOperatorFlow(range, isAuthorized);
+  const dashboard = dashboardQuery.data ?? null;
+
+  if (authLoading) {
+    return (
+      <main id="main-content" tabIndex={-1} className="page-shell">
+        <SkeletonRows count={4} />
+      </main>
+    );
+  }
+
+  if (!user) {
+    return <Navigate to="/access" replace />;
+  }
+
+  if (!isAuthorized) {
+    return <Navigate to="/" replace />;
+  }
 
   const chartData = (flowQuery.data?.buckets ?? []).map((b) => ({
     label: formatBucketLabel(b.bucketStart, range),
@@ -67,12 +95,12 @@ export function FlowMetricsPage() {
     setHoverIndex(null);
   };
 
-  if (overviewQuery.isError && !overview) {
+  if (dashboardQuery.isError && !dashboard) {
     return (
       <ServiceUnavailableState
-        error={overviewQuery.error}
-        onRetry={retryAll}
-        isRetrying={overviewQuery.isFetching}
+        error={dashboardQuery.error}
+        onRetry={() => void dashboardQuery.refetch()}
+        isRetrying={dashboardQuery.isFetching}
       />
     );
   }
@@ -85,9 +113,9 @@ export function FlowMetricsPage() {
           <p className="portal-summary-line">{messages.portal.flowChartHint}</p>
         </div>
         <div className="row-actions">
-          <Link to="/" className="btn btn-secondary">
+          <Link to="/operator" className="btn btn-secondary">
             <ArrowLeft size={16} aria-hidden="true" />
-            <span>{messages.nav.publicPortal}</span>
+            <span>Panel operativo</span>
           </Link>
         </div>
       </section>
@@ -216,9 +244,9 @@ export function FlowMetricsPage() {
           <h2>Caudal por tanque y cisterna</h2>
           <span className="muted table-unit-note">Valores en m³/h</span>
         </div>
-        {overviewQuery.isLoading && !overview ? (
+        {dashboardQuery.isLoading && !dashboard ? (
           <SkeletonRows count={5} />
-        ) : overview && (overview.tanks?.length ?? 0) > 0 ? (
+        ) : dashboard && dashboard.tanks.length > 0 ? (
           <div className="table-scroll">
             <table className="responsive-table flow-table">
               <thead>
@@ -231,9 +259,9 @@ export function FlowMetricsPage() {
                 </tr>
               </thead>
               <tbody>
-                {(overview.tanks ?? []).map((tank) => {
-                  const inflow = tank.inflowM3h ?? 0;
-                  const outflow = tank.outflowM3h ?? 0;
+                {dashboard.tanks.map((tank) => {
+                  const inflow = tank.inflowM3h;
+                  const outflow = tank.outflowM3h;
                   const balance = inflow - outflow;
                   return (
                     <tr key={tank.id}>

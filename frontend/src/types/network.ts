@@ -1,5 +1,13 @@
 import type { PublicAlert, OperatorAlert } from './alerting';
 
+export type ServiceCondition =
+  | 'NORMAL_PRESSURE'
+  | 'LOW_PRESSURE'
+  | 'SUPPLY_OUTAGE'
+  | 'SCHEDULED_CUT'
+  | 'EXTERNAL_FAULT'
+  | 'OTHER_FAULT';
+
 export interface PublicTank {
   id: string;
   code: string;
@@ -7,8 +15,6 @@ export interface PublicTank {
   latitude: number;
   longitude: number;
   dataConfidence: string;
-  inflowM3h?: number;
-  outflowM3h?: number;
 }
 
 export interface PublicZone {
@@ -18,6 +24,7 @@ export interface PublicZone {
   tankId?: string;
   polygonGeoJson: string;
   status: 'NORMAL' | 'AT_RISK' | 'OUT_OF_SERVICE' | 'SCHEDULED_CUT';
+  serviceCondition?: ServiceCondition;
   activeAlertsCount: number;
   updatedAt: string;
 }
@@ -39,16 +46,13 @@ export interface ScheduledCut {
 
 export interface PublicOverview {
   updatedAt: string;
+  overallCondition?: ServiceCondition;
   totalZones: number;
   normalZones: number;
   atRiskZones: number;
   outOfServiceZones: number;
   scheduledCutZones: number;
   activeAlertsCount: number;
-  totalInflowM3h: number;
-  totalOutflowM3h: number;
-  totalInflowLs: number;
-  totalOutflowLs: number;
   zones: PublicZone[];
   tanks?: PublicTank[];
   activeAlerts: PublicAlert[];

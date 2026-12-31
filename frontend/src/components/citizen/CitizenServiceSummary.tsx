@@ -2,7 +2,8 @@ import { AlertTriangle, CalendarClock } from 'lucide-react';
 import type { PublicZone } from '../../types/network';
 import type { OfficialNotice } from '../../utils/notices';
 import { SkeletonBlock } from '../Loading';
-import { StatusBadge } from '../StatusBadge';
+import { ServiceConditionBadge } from '../StatusBadge';
+import { resolveZoneCondition } from '../../utils/formatters';
 
 interface CitizenServiceSummaryProps {
   overviewLoading: boolean;
@@ -38,7 +39,7 @@ export function CitizenServiceSummary({
           ) : homeZone ? (
             <>
               <div style={{ paddingTop: 4 }}>
-                <StatusBadge status={homeZone.status} />
+                <ServiceConditionBadge condition={resolveZoneCondition(homeZone)} />
               </div>
               <span className="kpi-sub">{homeZone.name}</span>
             </>
